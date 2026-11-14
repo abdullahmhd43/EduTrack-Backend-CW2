@@ -14,7 +14,7 @@ function createApp({ requireDb = false } = {}) {
   // Behind a reverse proxy (Enzonic) the real client IP comes from X-Forwarded-For; needed for rate limiting.
   app.set('trust proxy', env.trustProxy);
   app.use(helmet());
-  app.use(cors({ origin: env.corsOrigin }));
+  app.use(cors());
   app.use(express.json({ limit: '1mb' }));
   if (!env.isTest) app.use(morgan('dev'));
 
