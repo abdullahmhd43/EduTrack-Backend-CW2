@@ -10,9 +10,8 @@ router.use(auth, authorize('lecturer'));
 router.get('/dashboard', handle(({ user }) => svc.dashboard(user)));
 
 router.get('/courses', handle(({ user }) => svc.listCourses(user)));
-router.post('/courses', handle(({ user, body }) => svc.createCourse(user, body), { schema: s.officialCourseSchema, status: 201 }));
-router.put('/courses/:id', handle(({ user, params, body }) => svc.updateCourse(user, params.id, body), { schema: s.lecturerCourseUpdateSchema }));
 router.get('/courses/:id/students', handle(({ user, params }) => svc.courseStudents(user, params.id)));
+router.get('/courses/:id/students/:studentId', handle(({ user, params }) => svc.studentPerformance(user, params.id, params.studentId)));
 
 router.get('/courses/:id/assignments', handle(({ user, params }) => svc.listAssignments(user, params.id)));
 router.post('/courses/:id/assignments', handle(({ user, params, body }) => svc.createAssignment(user, params.id, body), { schema: s.classAssignmentSchema, status: 201 }));

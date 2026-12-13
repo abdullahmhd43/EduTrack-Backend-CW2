@@ -12,7 +12,7 @@ import '../../widgets/common/form_dialog.dart';
 import '../../widgets/common/notify.dart';
 import '../../widgets/common/pickers.dart';
 import '../../widgets/common/states.dart';
-import '../../widgets/custom/join_code_chip.dart';
+import 'student_performance_screen.dart';
 import '../../widgets/custom/status_chip.dart';
 import 'submissions_screen.dart';
 
@@ -21,25 +21,6 @@ class LecturerCourseScreen extends StatelessWidget {
   final CampusCourse course;
   const LecturerCourseScreen({super.key, required this.course});
 
-  Future<void> _edit(BuildContext context) async {
-    final repo = context.read<LecturerRepository>();
-    final name = TextEditingController(text: course.name);
-    final desc = TextEditingController(text: course.description);
-    final saved = await showFormDialog(
-      context,
-      title: 'Edit course',
-      fields: [
-        AppTextField(controller: name, label: 'Course name', validator: (v) => Validators.required(v, 'Name')),
-        AppTextField(controller: desc, label: 'Description', maxLines: 3),
-      ],
-      onSubmit: () => repo.updateCourse(course.id, name: name.text, description: desc.text),
-    );
-    if (saved && context.mounted) {
-      Notify.success(context, 'Course updated');
-      Navigator.of(context).pop(); // back to the list, which reloads
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
@@ -47,10 +28,6 @@ class LecturerCourseScreen extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           title: Text(course.code),
-          actions: [
-            if (course.joinCode != null) Padding(padding: const EdgeInsets.only(right: 4), child: JoinCodeChip(course.joinCode!)),
-            IconButton(tooltip: 'Edit course', icon: const Icon(Icons.edit_outlined), onPressed: () => _edit(context)),
-          ],
           bottom: const TabBar(tabs: [Tab(text: 'Assignments'), Tab(text: 'Students'), Tab(text: 'Announcements')]),
         ),
         body: TabBarView(children: [
@@ -209,7 +186,7 @@ class _StudentsTab extends StatelessWidget {
           return EmptyState(
             icon: Icons.groups_outlined,
             title: 'No students enrolled',
-            message: course.joinCode == null ? 'Students can join with the course join code.' : 'Share the join code ${course.joinCode} so students can enrol, or ask an administrator to enrol them.',
+            message: 'An administrator enrols students in this course.',
           );
         }
         return RefreshIndicator(
@@ -224,12 +201,13 @@ class _StudentsTab extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                 child: ListTile(
                   contentPadding: EdgeInsets.zero,
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => StudentPerformanceScreen(course: course, student: s))),
                   leading: CircleAvatar(child: Text(s.name.isEmpty ? '?' : s.name[0].toUpperCase())),
                   title: Text(s.name),
                   subtitle: Text([s.email, if (s.studentId.isNotEmpty) 'ID ${s.studentId}'].join(' · ')),
                   trailing: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
                     Text('${s.submitted}/$total submitted', style: const TextStyle(fontWeight: FontWeight.w600)),
-                    Text('${s.graded} graded', style: Theme.of(context).textTheme.bodySmall),
+                    Text('${s.graded} graded · avg ${s.averagePercent == null ? '–' : '${s.averagePercent!.toStringAsFixed(1)}%'}', style: Theme.of(context).textTheme.bodySmall),
                   ]),
                 ),
               );

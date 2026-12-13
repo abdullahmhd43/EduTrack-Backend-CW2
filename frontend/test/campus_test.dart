@@ -7,6 +7,7 @@ import 'package:edutrack/repositories/student_campus_repository.dart';
 import 'package:edutrack/services/database/api_cache.dart';
 import 'package:edutrack/services/database/app_database.dart';
 import 'package:edutrack/services/database/entity_spec.dart';
+import 'package:edutrack/widgets/custom/progress_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -16,11 +17,10 @@ void main() {
   sqfliteFfiInit();
 
   group('campus models', () {
-    test('course: students get no join code, lecturer name is read from the nested object', () {
+    test('course: lecturer name is read from the nested object', () {
       final c = CampusCourse.fromJson({
         'id': 'c1', 'code': 'CI6330', 'name': 'Mobile', 'lecturer': {'name': 'Dr X'}, 'studentCount': 3,
       });
-      expect(c.joinCode, isNull);
       expect(c.lecturerName, 'Dr X');
       expect(c.studentCount, 3);
     });
@@ -100,20 +100,59 @@ void main() {
       expect(await cache.get('u2|/student/courses'), isNotNull);
     });
 
-    test('joining a class and submitting work are online-only: offline they fail instead of being queued', () async {
+    test('submitting work is online-only: offline it fails instead of being queued', () async {
       api.online = false;
-      await expectLater(repo.enroll('K7M2QX'), throwsA(isA<NetworkException>()));
       await expectLater(repo.submit('a1', 'my work'), throwsA(isA<NetworkException>()));
     });
 
-    test('enrol sends the join code upper-cased', () async {
-      String? sent;
-      api.routes['POST /student/enroll'] = (_, body) async {
-        sent = body!['joinCode'] as String;
-        return {'success': true, 'data': {'id': 'c1', 'code': 'CI6330', 'name': 'Mobile'}};
-      };
-      await repo.enroll(' k7m2qx ');
-      expect(sent, 'K7M2QX');
+    test('progress is parsed (average, completion, marks, feedback) and cached for offline use', () async {
+      api.routes['GET /student/progress'] = (_, __) async => {
+            'success': true,
+            'data': {
+              'overall': {
+                'totalAssignments': 2, 'submitted': 2, 'graded': 1, 'completionPercent': 100, 'averagePercent': 75.0, 'averageMarks': 15,
+                'items': [
+                  {'assignmentId': 'a1', 'courseCode': 'CI1', 'title': 'Report', 'status': 'graded', 'marks': 15, 'maxMarks': 20, 'feedback': 'Good', 'dueDate': '2030-01-01T10:00:00.000Z'},
+                  {'assignmentId': 'a2', 'courseCode': 'CI1', 'title': 'Quiz', 'status': 'submitted', 'marks': null, 'maxMarks': 10, 'feedback': ''},
+                ],
+              },
+              'courses': [
+                {'id': 'c1', 'code': 'CI1', 'name': 'Intro', 'totalAssignments': 2, 'submitted': 2, 'graded': 1, 'completionPercent': 100, 'averagePercent': 75.0, 'items': []},
+              ],
+            },
+          };
+      final live = await repo.progress();
+      expect(live.fromCache, isFalse);
+      expect(live.data.overall.averagePercent, 75.0);
+      expect(live.data.overall.completionPercent, 100);
+      expect(live.data.overall.items.first.percent, 75.0);
+      expect(live.data.overall.items.first.feedback, 'Good');
+      expect(live.data.overall.items.last.percent, isNull); // not graded yet
+      expect(live.data.courses.single.code, 'CI1');
+
+      api.online = false;
+      final offline = await repo.progress();
+      expect(offline.fromCache, isTrue);
+      expect(offline.data.overall.graded, 1);
+    });
+
+    test('progress with nothing graded: average is null, not zero', () {
+      final p = ProgressSummary.fromJson({'totalAssignments': 1, 'submitted': 0, 'graded': 0, 'completionPercent': 0, 'averagePercent': null, 'items': []});
+      expect(p.averagePercent, isNull);
+      expect(percentText(p.averagePercent), '–');
+    });
+
+    test('lecturer student-performance response is parsed', () {
+      final p = StudentPerformance.fromJson({
+        'student': {'id': 's1', 'name': 'Stu', 'email': 's@x.co'},
+        'course': {'id': 'c1', 'code': 'CI1', 'name': 'Intro'},
+        'totalAssignments': 1, 'submitted': 1, 'graded': 1, 'completionPercent': 100, 'averagePercent': 90.0, 'averageMarks': 18,
+        'items': [{'assignmentId': 'a1', 'title': 'R', 'status': 'graded', 'marks': 18, 'maxMarks': 20, 'feedback': 'Great'}],
+      });
+      expect(p.student.name, 'Stu');
+      expect(p.courseCode, 'CI1');
+      expect(p.summary.items.single.feedback, 'Great');
+      expect(p.summary.averagePercent, 90.0);
     });
   });
 

@@ -5,11 +5,7 @@ import '../../core/core_exports.dart';
 import '../../models/campus.dart';
 import '../../repositories/student_campus_repository.dart';
 import '../../widgets/common/app_card.dart';
-import '../../widgets/common/app_text_field.dart';
 import '../../widgets/common/async_view.dart';
-import '../../widgets/common/confirm_dialog.dart';
-import '../../widgets/common/form_dialog.dart';
-import '../../widgets/common/notify.dart';
 import '../../widgets/common/section_header.dart';
 import '../../widgets/custom/offline_notice.dart';
 import 'student_class_screen.dart';
@@ -20,7 +16,7 @@ class _ClassesData {
   const _ClassesData(this.courses, this.news);
 }
 
-/// Classes the student joined (read from the server, cached for offline viewing) + announcements.
+/// Courses the admin enrolled the student in (read from the server, cached for offline viewing) + announcements.
 class StudentClassesScreen extends StatefulWidget {
   const StudentClassesScreen({super.key});
 
@@ -38,53 +34,11 @@ class _StudentClassesScreenState extends State<StudentClassesScreen> {
     return _ClassesData(await courses, await news);
   }
 
-  Future<void> _join() async {
-    final repo = context.read<StudentCampusRepository>();
-    final code = TextEditingController();
-    CampusCourse? joined;
-    final saved = await showFormDialog(
-      context,
-      title: 'Join a class',
-      submitLabel: 'Join',
-      fields: [
-        AppTextField(
-          controller: code,
-          label: 'Join code',
-          hint: 'e.g. K7M2QX',
-          icon: Icons.key_outlined,
-          maxLength: 6,
-          validator: (v) => (v == null || v.trim().length != 6) ? 'The join code has 6 characters' : null,
-        ),
-      ],
-      onSubmit: () async => joined = await repo.enroll(code.text),
-    );
-    if (saved && mounted) {
-      Notify.success(context, 'Joined ${joined?.code ?? 'class'}');
-      _view.currentState?.reload();
-    }
-  }
-
-  Future<void> _leave(CampusCourse c) async {
-    final repo = context.read<StudentCampusRepository>();
-    final ok = await confirmDialog(context,
-        title: 'Leave ${c.code}?', message: 'Your submissions for this class will no longer be visible to you. You can rejoin with the join code.', confirmLabel: 'Leave', destructive: true);
-    if (!ok) return;
-    try {
-      await repo.leave(c.id);
-      if (mounted) {
-        Notify.success(context, 'You left ${c.code}');
-        _view.currentState?.reload();
-      }
-    } on AppException catch (e) {
-      if (mounted) Notify.error(context, e.message);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('My classes'), actions: [IconButton(tooltip: 'Join a class', icon: const Icon(Icons.add), onPressed: _join)]),
+      appBar: AppBar(title: const Text('My classes')),
       body: AsyncView<_ClassesData>(
         key: _view,
         loader: _load,
@@ -101,11 +55,9 @@ class _StudentClassesScreenState extends State<StudentClassesScreen> {
                   child: Column(children: [
                     const Icon(Icons.school_outlined, size: 40),
                     const SizedBox(height: 8),
-                    Text('You have not joined any class yet', style: t.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                    Text('You are not enrolled in any course yet', style: t.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
                     const SizedBox(height: 4),
-                    const Text('Ask your lecturer for the 6-character join code.', textAlign: TextAlign.center),
-                    const SizedBox(height: 12),
-                    FilledButton.icon(onPressed: _join, icon: const Icon(Icons.key_outlined), label: const Text('Join with code')),
+                    const Text('An administrator enrols students in courses. Contact the academic office if one is missing.', textAlign: TextAlign.center),
                   ]),
                 )
               else
@@ -125,7 +77,7 @@ class _StudentClassesScreenState extends State<StudentClassesScreen> {
                             if (c.lecturerName != null) Text('Lecturer: ${c.lecturerName}'),
                           ]),
                         ),
-                        PopupMenuButton<String>(onSelected: (_) => _leave(c), itemBuilder: (_) => const [PopupMenuItem(value: 'leave', child: Text('Leave class'))]),
+                        const Icon(Icons.chevron_right),
                       ]),
                     ),
                   ),

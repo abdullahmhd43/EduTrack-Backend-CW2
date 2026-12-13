@@ -38,8 +38,11 @@ test('admin -> lecturer -> student -> submission -> grade, end to end on MongoDB
   expect((await request(app).post('/api/admin/courses').set(bearer(admin.token)).send({ code: 'CI6330', name: 'Dup' })).status).toBe(409);
   await request(app).patch(`/api/admin/courses/${course.id}/lecturer`).set(bearer(admin.token)).send({ lecturerId: lecLogin.body.data.user.id });
 
-  expect((await request(app).post('/api/student/enroll').set(bearer(stuToken)).send({ joinCode: course.joinCode })).status).toBe(200);
-  expect((await request(app).post('/api/student/enroll').set(bearer(stuToken)).send({ joinCode: course.joinCode })).status).toBe(200);
+  expect((await request(app).post('/api/student/enroll').set(bearer(stuToken)).send({ joinCode: 'ABC234' })).status).toBe(404); // self-enrolment removed
+  const stuId = reg.body.data.user.id;
+  expect((await request(app).post(`/api/admin/courses/${course.id}/enrollments`).set(bearer(stuToken)).send({ studentId: stuId })).status).toBe(403);
+  expect((await request(app).post(`/api/admin/courses/${course.id}/enrollments`).set(bearer(admin.token)).send({ studentId: stuId })).status).toBe(201);
+  expect((await request(app).post(`/api/admin/courses/${course.id}/enrollments`).set(bearer(admin.token)).send({ studentId: stuId })).status).toBe(201);
   expect(await mongoose.model('Enrollment').countDocuments({})).toBe(1); // unique index + idempotent
 
   const a = (await request(app).post(`/api/lecturer/courses/${course.id}/assignments`).set(bearer(lecToken))

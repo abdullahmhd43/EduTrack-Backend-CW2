@@ -15,6 +15,7 @@ One API, three roles. The role is stored on the **server** (`User.role`) and rea
 - Lecturers and students can also be created by an admin (`POST /api/admin/users`). Admins are created only by the seed script.
 - First admin: add `ADMIN_EMAIL` / `ADMIN_PASSWORD` to `.env`, run `npm run seed:admin`, then delete `ADMIN_PASSWORD` from `.env`.
 - Old databases: `npm run migrate:roles` (dry run) then `npm run migrate:roles -- --apply` (adds `role="student"` / `isActive=true`; never deletes anything).
+- Courses and enrolment are **admin-only**; lecturers manage assignments/grading for their assigned courses; students see only their own enrolled courses and results (`GET /api/student/progress`). No join codes.
 - Full details: [docs/ROLE_FEATURES.md](docs/ROLE_FEATURES.md).
 
 ## Tests

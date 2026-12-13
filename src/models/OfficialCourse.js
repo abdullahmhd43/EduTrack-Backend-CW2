@@ -8,7 +8,6 @@ const schema = new mongoose.Schema(
     name: { type: String, required: true, trim: true, maxlength: 100 },
     description: { type: String, trim: true, maxlength: 1000, default: '' },
     lecturerId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null, index: true },
-    joinCode: { type: String, required: true, unique: true, uppercase: true },
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
   },
   {

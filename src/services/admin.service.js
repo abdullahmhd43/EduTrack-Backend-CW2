@@ -14,7 +14,6 @@ const PersonalEvent = require('../models/Event');
 const ApiError = require('../utils/ApiError');
 const { env } = require('../config/env');
 const { assertObjectId, escapeRegex, pageParams, idStr } = require('../utils/query');
-const { uniqueJoinCode } = require('./courseCode');
 const audit = require('./audit.service');
 
 const PERSONAL_MODELS = [PersonalCourse, PersonalAssignment, StudySession, Note, PersonalEvent];
@@ -137,7 +136,7 @@ async function courseViews(courses) {
   return Promise.all(courses.map(async (c) => {
     const lec = c.lecturerId ? byId.get(String(c.lecturerId)) : null;
     return {
-      id: String(c._id), code: c.code, name: c.name, description: c.description || '', joinCode: c.joinCode,
+      id: String(c._id), code: c.code, name: c.name, description: c.description || '',
       lecturer: lec ? { id: String(lec._id), name: lec.name, email: lec.email } : null,
       studentCount: await Enrollment.countDocuments({ courseId: c._id }),
       assignmentCount: await ClassAssignment.countDocuments({ courseId: c._id }),
@@ -171,7 +170,7 @@ async function createCourse(actor, body) {
   const code = body.code.toUpperCase();
   if (await OfficialCourse.exists({ code })) throw ApiError.conflict('A course with this code already exists');
   const course = await OfficialCourse.create({
-    code, name: body.name, description: body.description || '', joinCode: await uniqueJoinCode(), createdBy: actor._id,
+    code, name: body.name, description: body.description || '', createdBy: actor._id,
   });
   await audit.record(actor, 'course.create', 'course', course._id, `${code} ${body.name}`);
   return (await courseViews([course]))[0];

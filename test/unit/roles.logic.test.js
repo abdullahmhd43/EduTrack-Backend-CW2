@@ -181,12 +181,12 @@ describe('admin: users', () => {
 });
 
 describe('admin: courses, enrolment, audit', () => {
-  test('create (code upper-cased, 6-char join code), duplicate code 409, assign lecturer rules, enrol rules', async () => {
+  test('create (code upper-cased, no join code), duplicate code 409, assign lecturer rules, enrol rules', async () => {
     const admin = await mkUser('admin'); const lec = await mkUser('lecturer'); const stu = await mkUser('student');
     const created = await call('post', '/api/admin/courses', admin.token, { code: 'ci6330', name: 'Mobile Dev' });
     expect(created.status).toBe(201);
     expect(created.body.data.code).toBe('CI6330');
-    expect(created.body.data.joinCode).toMatch(/^[A-Z2-9]{6}$/);
+    expect(created.body.data.joinCode).toBeUndefined();
     expect((await call('post', '/api/admin/courses', admin.token, { code: 'CI6330', name: 'Dup' })).status).toBe(409);
     const id = created.body.data.id;
 
@@ -273,11 +273,18 @@ describe('lecturer: only their own courses', () => {
     expect(M.ClassAssignment._all()).toHaveLength(0);
   });
 
-  test('a lecturer can create a course for themselves', async () => {
-    const lec = await mkUser('lecturer');
-    const res = await call('post', '/api/lecturer/courses', lec.token, { code: 'lec1', name: 'Mine' });
-    expect(res.status).toBe(201);
-    expect(res.body.data.lecturer.id).toBe(lec.id);
+  test('lecturers can NOT create, edit or delete courses (admin only)', async () => {
+    const lec = await mkUser('lecturer'); const admin = await mkUser('admin');
+    const c = (await call('post', '/api/admin/courses', admin.token, { code: 'ADM1', name: 'Admin made', lecturerId: undefined })).body.data;
+    await call('patch', `/api/admin/courses/${c.id}/lecturer`, admin.token, { lecturerId: lec.id });
+    expect((await call('post', '/api/lecturer/courses', lec.token, { code: 'lec1', name: 'Mine' })).status).toBe(404);
+    expect((await call('put', `/api/lecturer/courses/${c.id}`, lec.token, { name: 'Renamed' })).status).toBe(404);
+    expect((await call('delete', `/api/lecturer/courses/${c.id}`, lec.token)).status).toBe(404);
+    for (const m of ['post', 'put', 'delete']) {
+      const url = m === 'post' ? '/api/admin/courses' : `/api/admin/courses/${c.id}`;
+      expect((await call(m, url, lec.token, { code: 'X1', name: 'x' })).status).toBe(403);
+    }
+    expect(M.OfficialCourse._all().find((x) => x.name === 'Renamed')).toBeUndefined();
   });
 
   test('announcements: lecturer CRUD; only enrolled students see them', async () => {
@@ -303,19 +310,17 @@ describe('student: enrol, submit, grading flow', () => {
     return { admin, lec, lec2, stu, stu2, c, a };
   }
 
-  test('enrol by join code (case-insensitive, idempotent); wrong code 404; bad format 400', async () => {
-    const { stu, c } = await setup();
-    expect((await call('post', '/api/student/enroll', stu.token, { joinCode: 'ZZZZZZ' })).status).toBe(404);
-    expect((await call('post', '/api/student/enroll', stu.token, { joinCode: 'ab' })).status).toBe(400);
-    const r1 = await call('post', '/api/student/enroll', stu.token, { joinCode: c.joinCode.toLowerCase() });
-    expect(r1.status).toBe(200);
-    expect(r1.body.data.code).toBe('FLOW1');
-    expect((await call('post', '/api/student/enroll', stu.token, { joinCode: c.joinCode })).status).toBe(200);
-    expect(M.Enrollment._all()).toHaveLength(1);
+  test('students cannot self-enrol (join-code route removed); only admin enrolment shows courses', async () => {
+    const { admin, stu, c } = await setup();
+    expect((await call('post', '/api/student/enroll', stu.token, { joinCode: 'ABC234' })).status).toBe(404);
+    expect((await call('post', '/api/admin/courses/' + c.id + '/enrollments', stu.token, { studentId: stu.id })).status).toBe(403);
+    expect((await call('get', '/api/student/courses', stu.token)).body.data).toEqual([]);
+    expect((await call('post', `/api/admin/courses/${c.id}/enrollments`, admin.token, { studentId: stu.id })).status).toBe(201);
     const mine = await call('get', '/api/student/courses', stu.token);
     expect(mine.body.data).toHaveLength(1);
     expect(mine.body.data[0].lecturer.name).toBeTruthy();
-    expect(mine.body.data[0].joinCode).toBeUndefined(); // students do not receive the join code
+    expect(mine.body.data[0].joinCode).toBeUndefined();
+    expect((await call('delete', `/api/student/courses/${c.id}`, stu.token)).status).toBe(404); // students cannot leave either
   });
 
   test('students cannot see or submit to a course they are not enrolled in', async () => {
@@ -325,9 +330,9 @@ describe('student: enrol, submit, grading flow', () => {
   });
 
   test('submit, resubmit before grading, lecturer grades, graded work is locked and visible to its owner only', async () => {
-    const { stu, stu2, lec, lec2, c, a } = await setup();
-    await call('post', '/api/student/enroll', stu.token, { joinCode: c.joinCode });
-    await call('post', '/api/student/enroll', stu2.token, { joinCode: c.joinCode });
+    const { admin, stu, stu2, lec, lec2, c, a } = await setup();
+    await call('post', `/api/admin/courses/${c.id}/enrollments`, admin.token, { studentId: stu.id });
+    await call('post', `/api/admin/courses/${c.id}/enrollments`, admin.token, { studentId: stu2.id });
 
     expect((await call('put', `/api/student/assignments/${a.id}/submission`, stu.token, { text: '' })).status).toBe(400);
     const s1 = await call('put', `/api/student/assignments/${a.id}/submission`, stu.token, { text: 'first draft' });
@@ -359,12 +364,46 @@ describe('student: enrol, submit, grading flow', () => {
     expect(roster.body.data.students.find((s) => s.id === stu.id)).toMatchObject({ submitted: 1, graded: 1 });
   });
 
-  test('leave a course', async () => {
-    const { stu, c } = await setup();
-    await call('post', '/api/student/enroll', stu.token, { joinCode: c.joinCode });
-    expect((await call('delete', `/api/student/courses/${c.id}`, stu.token)).status).toBe(200);
-    expect((await call('get', '/api/student/courses', stu.token)).body.data).toEqual([]);
-    expect((await call('delete', `/api/student/courses/${c.id}`, stu.token)).status).toBe(404);
+  test('progress: student sees only OWN marks, average and completion; lecturer sees per-student detail with ownership checks', async () => {
+    const { admin, stu, stu2, lec, lec2, c, a } = await setup();
+    const a2 = (await call('post', `/api/lecturer/courses/${c.id}/assignments`, lec.token, { title: 'Quiz', dueDate: future(), maxMarks: 10 })).body.data;
+    for (const u of [stu, stu2]) await call('post', `/api/admin/courses/${c.id}/enrollments`, admin.token, { studentId: u.id });
+    expect((await call('get', '/api/student/progress', lec.token)).status).toBe(403);
+    expect((await call('get', '/api/student/progress', admin.token)).status).toBe(403);
+
+    const empty = await call('get', '/api/student/progress', stu.token);
+    expect(empty.body.data.overall).toMatchObject({ totalAssignments: 2, submitted: 0, completionPercent: 0, averagePercent: null });
+
+    await call('put', `/api/student/assignments/${a.id}/submission`, stu.token, { text: 'r' });
+    await call('put', `/api/student/assignments/${a2.id}/submission`, stu.token, { text: 'q' });
+    await call('put', `/api/student/assignments/${a.id}/submission`, stu2.token, { text: 'other' });
+    const subs = (await call('get', `/api/lecturer/assignments/${a.id}/submissions`, lec.token)).body.data.submissions;
+    const mine = subs.find((x) => x.studentName === stu.user.name).id;
+    const theirs = subs.find((x) => x.studentName === stu2.user.name).id;
+    await call('put', `/api/lecturer/submissions/${mine}/grade`, lec.token, { marks: 15, feedback: 'Solid' }); // 75%
+    await call('put', `/api/lecturer/submissions/${theirs}/grade`, lec.token, { marks: 5, feedback: 'Weak' });
+    const subs2 = (await call('get', `/api/lecturer/assignments/${a2.id}/submissions`, lec.token)).body.data.submissions;
+    await call('put', `/api/lecturer/submissions/${subs2[0].id}/grade`, lec.token, { marks: 10 }); // 100%
+
+    const p = (await call('get', '/api/student/progress', stu.token)).body.data;
+    expect(p.overall).toMatchObject({ totalAssignments: 2, submitted: 2, graded: 2, completionPercent: 100, averagePercent: 87.5, averageMarks: 12.5 });
+    expect(p.courses).toHaveLength(1);
+    const item = p.overall.items.find((i) => i.title === 'Report');
+    expect(item).toMatchObject({ marks: 15, maxMarks: 20, feedback: 'Solid', status: 'graded', courseCode: 'FLOW1' });
+    expect(JSON.stringify(p)).not.toContain('Weak'); // never another student's feedback
+    const p2 = (await call('get', '/api/student/progress', stu2.token)).body.data;
+    expect(p2.overall).toMatchObject({ submitted: 1, graded: 1, completionPercent: 50, averagePercent: 25 });
+
+    const det = await call('get', `/api/lecturer/courses/${c.id}/students/${stu.id}`, lec.token);
+    expect(det.status).toBe(200);
+    expect(det.body.data).toMatchObject({ completionPercent: 100, averagePercent: 87.5 });
+    expect(det.body.data.items.map((i) => i.status)).toEqual(expect.arrayContaining(['graded']));
+    expect((await call('get', `/api/lecturer/courses/${c.id}/students/${stu.id}`, lec2.token)).status).toBe(404); // not their course
+    expect((await call('get', `/api/lecturer/courses/${c.id}/students/${stu.id}`, stu.token)).status).toBe(403);
+    const outsider = await mkUser('student');
+    expect((await call('get', `/api/lecturer/courses/${c.id}/students/${outsider.id}`, lec.token)).status).toBe(404);
+    const roster = (await call('get', `/api/lecturer/courses/${c.id}/students`, lec.token)).body.data.students;
+    expect(roster.find((r) => r.id === stu2.id)).toMatchObject({ averagePercent: 25, completionPercent: 50 });
   });
 
   test('unknown properties are rejected (mass-assignment guard)', async () => {

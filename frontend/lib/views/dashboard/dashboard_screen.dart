@@ -11,6 +11,7 @@ import '../../viewmodels/study_session_view_model.dart';
 import '../../viewmodels/assignment_view_model.dart';
 import '../../widgets/common/app_card.dart';
 import '../../widgets/common/section_header.dart';
+import '../../widgets/custom/academic_results_card.dart';
 import '../../widgets/custom/assignment_card.dart';
 import '../../widgets/custom/event_card.dart';
 import '../../widgets/custom/progress_ring.dart';
@@ -153,6 +154,10 @@ class DashboardScreen extends StatelessWidget {
                     onTap: () => nav.go(2)),
               ],
             ),
+
+            // ---- academic results (own marks only; loads independently)
+            const SizedBox(height: 16),
+            const AcademicResultsCard(),
 
             // ---- quick actions
             const SectionHeader('Quick actions'),

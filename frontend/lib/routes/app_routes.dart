@@ -10,6 +10,7 @@ import '../views/assignments/assignment_form_screen.dart';
 import '../views/auth/register_screen.dart';
 import '../views/calendar/calendar_screen.dart';
 import '../views/campus/student_classes_screen.dart';
+import '../views/campus/student_results_screen.dart';
 import '../views/calendar/event_form_screen.dart';
 import '../views/courses/course_detail_screen.dart';
 import '../views/courses/course_form_screen.dart';
@@ -39,6 +40,7 @@ class AppRoutes {
   static const editProfile = '/profile/edit';
   static const syncCenter = '/sync';
   static const classes = '/classes';
+  static const results = '/results';
 
   static Route<dynamic>? onGenerateRoute(RouteSettings s) {
     final a = s.arguments;
@@ -77,6 +79,8 @@ class AppRoutes {
         page = const SyncCenterScreen();
       case classes:
         page = const StudentClassesScreen();
+      case results:
+        page = const StudentResultsScreen();
     }
     return page == null ? null : MaterialPageRoute(builder: (_) => page!, settings: s);
   }

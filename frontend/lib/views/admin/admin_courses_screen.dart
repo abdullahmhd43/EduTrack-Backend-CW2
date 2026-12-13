@@ -10,7 +10,6 @@ import '../../widgets/common/async_view.dart';
 import '../../widgets/common/form_dialog.dart';
 import '../../widgets/common/notify.dart';
 import '../../widgets/common/states.dart';
-import '../../widgets/custom/join_code_chip.dart';
 import 'admin_course_screen.dart';
 
 class AdminCoursesScreen extends StatefulWidget {
@@ -114,7 +113,7 @@ class _AdminCoursesScreenState extends State<AdminCoursesScreen> {
                           const SizedBox(width: 4),
                           Text('${c.studentCount} students · ${c.assignmentCount} assignments'),
                           const Spacer(),
-                          if (c.joinCode != null) JoinCodeChip(c.joinCode!),
+
                         ]),
                       ]),
                     );

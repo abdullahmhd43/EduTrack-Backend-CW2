@@ -14,20 +14,15 @@ class LecturerRepository {
 
   Future<List<CampusCourse>> courses() async => _list(await api.get('/lecturer/courses')).map(CampusCourse.fromJson).toList();
 
-  Future<CampusCourse> createCourse({required String code, required String name, String description = ''}) async =>
-      CampusCourse.fromJson((_data(await api.post('/lecturer/courses', {'code': code.trim(), 'name': name.trim(), 'description': description.trim()})) as Map)
-          .cast<String, dynamic>());
-
-  Future<void> updateCourse(String id, {required String name, String description = ''}) async {
-    await api.put('/lecturer/courses/$id', {'name': name.trim(), 'description': description.trim()});
-  }
-
   /// Returns (students, number of assignments in the course).
   Future<(List<RosterEntry>, int)> students(String courseId) async {
     final d = (_data(await api.get('/lecturer/courses/$courseId/students')) as Map).cast<String, dynamic>();
     final list = ((d['students'] as List?) ?? const []).whereType<Map>().map((e) => RosterEntry.fromJson(e.cast<String, dynamic>())).toList();
     return (list, (d['totalAssignments'] as num?)?.toInt() ?? 0);
   }
+
+  Future<StudentPerformance> studentPerformance(String courseId, String studentId) async =>
+      StudentPerformance.fromJson((_data(await api.get('/lecturer/courses/$courseId/students/$studentId')) as Map).cast<String, dynamic>());
 
   // ----------------------------------------------------------- assignments
   Future<List<CampusAssignment>> assignments(String courseId) async =>

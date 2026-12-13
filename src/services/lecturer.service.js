@@ -6,7 +6,7 @@ const Submission = require('../models/Submission');
 const Announcement = require('../models/Announcement');
 const ApiError = require('../utils/ApiError');
 const { assertObjectId } = require('../utils/query');
-const { uniqueJoinCode } = require('./courseCode');
+const { summarise } = require('../utils/progress');
 const { courseViews } = require('./admin.service');
 
 /** A lecturer may only touch courses assigned to them. Another lecturer's course answers 404 (does not reveal it exists). */
@@ -61,38 +61,39 @@ async function listCourses(user) {
   return courseViews(await OfficialCourse.find({ lecturerId: user._id }).sort({ createdAt: -1 }));
 }
 
-async function createCourse(user, body) {
-  const code = body.code.toUpperCase();
-  if (await OfficialCourse.exists({ code })) throw ApiError.conflict('A course with this code already exists');
-  const course = await OfficialCourse.create({
-    code, name: body.name, description: body.description || '', lecturerId: user._id, joinCode: await uniqueJoinCode(), createdBy: user._id,
-  });
-  return (await courseViews([course]))[0];
-}
-
-async function updateCourse(user, id, body) {
-  const course = await ownCourse(user, id);
-  course.name = body.name;
-  course.description = body.description || '';
-  await course.save();
-  return (await courseViews([course]))[0];
-}
-
 async function courseStudents(user, id) {
   const course = await ownCourse(user, id);
   const enrolments = await Enrollment.find({ courseId: course._id });
   const students = enrolments.length ? await User.find({ _id: { $in: enrolments.map((e) => e.studentId) } }) : [];
-  const total = await ClassAssignment.countDocuments({ courseId: course._id });
+  const assignments = await ClassAssignment.find({ courseId: course._id }).sort({ dueDate: 1 });
   const subs = await Submission.find({ courseId: course._id });
   return {
-    totalAssignments: total,
+    totalAssignments: assignments.length,
     students: students.map((s) => {
-      const mine = subs.filter((x) => String(x.studentId) === String(s._id));
+      const r = summarise(assignments, subs.filter((x) => String(x.studentId) === String(s._id)));
       return {
         id: String(s._id), name: s.name, email: s.email, studentId: s.studentId || '', program: s.program || '',
-        submitted: mine.length, graded: mine.filter((x) => x.status === 'graded').length,
+        submitted: r.submitted, graded: r.graded, completionPercent: r.completionPercent,
+        averagePercent: r.averagePercent, averageMarks: r.averageMarks,
       };
     }),
+  };
+}
+
+/** One student's performance in one of THIS lecturer's courses (must be enrolled, else 404). */
+async function studentPerformance(user, courseId, studentId) {
+  const course = await ownCourse(user, courseId);
+  assertObjectId(studentId, 'student id');
+  if (!(await Enrollment.exists({ courseId: course._id, studentId }))) throw ApiError.notFound('Student not found in this course');
+  const student = await User.findById(studentId);
+  if (!student) throw ApiError.notFound('Student not found');
+  const assignments = await ClassAssignment.find({ courseId: course._id }).sort({ dueDate: 1 });
+  const subs = await Submission.find({ courseId: course._id, studentId });
+  const r = summarise(assignments, subs, () => course.code);
+  return {
+    student: { id: String(student._id), name: student.name, email: student.email, studentId: student.studentId || '', program: student.program || '' },
+    course: { id: String(course._id), code: course.code, name: course.name },
+    ...r,
   };
 }
 
@@ -190,7 +191,7 @@ async function deleteAnnouncement(user, id) {
 }
 
 module.exports = {
-  dashboard, listCourses, createCourse, updateCourse, courseStudents,
+  dashboard, listCourses, courseStudents, studentPerformance,
   listAssignments, createAssignment, updateAssignment, deleteAssignment,
   listSubmissions, grade, listAnnouncements, createAnnouncement, updateAnnouncement, deleteAnnouncement,
 };

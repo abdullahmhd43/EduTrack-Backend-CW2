@@ -12,7 +12,8 @@ class MoreScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final sync = context.watch<SyncService>();
     final items = <_Item>[
-      _Item(Icons.groups_outlined, 'My classes', 'Join classes, submit work', AppRoutes.classes),
+      _Item(Icons.groups_outlined, 'My classes', 'Enrolled courses, submit work', AppRoutes.classes),
+      _Item(Icons.grade_outlined, 'My results', 'Marks, feedback & average', AppRoutes.results),
       _Item(Icons.sticky_note_2_outlined, 'Notes', 'Academic notes', AppRoutes.notes),
       _Item(Icons.calendar_month_outlined, 'Calendar', 'Exams, classes & events', AppRoutes.calendar),
       _Item(Icons.insights_outlined, 'Progress', 'Charts & statistics', AppRoutes.progress),

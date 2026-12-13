@@ -116,7 +116,7 @@ function make(name, { defaults = {}, unique = [], hide = [] } = {}) {
 
 const SPECS = {
   User: { defaults: { role: 'student', isActive: true, studentId: '', program: '' }, unique: [['email']], hide: ['passwordHash'] },
-  OfficialCourse: { defaults: { description: '', lecturerId: null }, unique: [['code'], ['joinCode']] },
+  OfficialCourse: { defaults: { description: '', lecturerId: null }, unique: [['code']] },
   Enrollment: { unique: [['courseId', 'studentId']] },
   ClassAssignment: { defaults: { maxMarks: 100, description: '' } },
   Submission: { defaults: { status: 'submitted', marks: null, feedback: '', gradedBy: null, gradedAt: null }, unique: [['assignmentId', 'studentId']] },

@@ -12,7 +12,6 @@ import '../../widgets/common/form_dialog.dart';
 import '../../widgets/common/notify.dart';
 import '../../widgets/common/section_header.dart';
 import '../../widgets/common/states.dart';
-import '../../widgets/custom/join_code_chip.dart';
 
 /// Course administration: edit/delete, assign a lecturer, see and manage enrolled students.
 class AdminCourseScreen extends StatefulWidget {
@@ -214,7 +213,6 @@ class _AdminCourseScreenState extends State<AdminCourseScreen> {
               Expanded(child: Text(_course.lecturerName ?? 'No lecturer assigned')),
               TextButton(onPressed: _assignLecturer, child: Text(_course.lecturerName == null ? 'Assign' : 'Change')),
             ]),
-            if (_course.joinCode != null) Row(children: [const Text('Join code: '), JoinCodeChip(_course.joinCode!)]),
           ]),
         ),
         SectionHeader('Enrolled students', actionLabel: 'Enrol', onAction: _enrol),

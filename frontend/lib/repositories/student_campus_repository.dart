@@ -13,7 +13,7 @@ class Cached<T> {
 
 /// Student side of the institution features.
 ///  - READ: classes, assignments and announcements are cached in SQLite, so they open offline (read-only).
-///  - WRITE: joining a class, leaving and submitting work need the server (submissions are not queued offline).
+///  - WRITE: enrolment is admin-only; submitting work needs the server (submissions are not queued offline).
 class StudentCampusRepository {
   final ApiClient api;
   final ApiCache cache;
@@ -53,13 +53,11 @@ class StudentCampusRepository {
     return Cached(_maps(r.data).map(CampusAnnouncement.fromJson).toList(), fromCache: r.fromCache, savedAt: r.savedAt);
   }
 
-  Future<CampusCourse> enroll(String joinCode) async {
-    final res = await api.post('/student/enroll', {'joinCode': joinCode.trim().toUpperCase()});
-    return CampusCourse.fromJson((res['data'] as Map).cast<String, dynamic>());
-  }
-
-  Future<void> leave(String courseId) async {
-    await api.delete('/student/courses/$courseId');
+  /// Own marks, average and completion. Cached so the dashboard still shows the last results offline.
+  Future<Cached<StudentProgress>> progress() async {
+    final r = await _read('/student/progress');
+    final m = r.data is Map ? (r.data as Map).cast<String, dynamic>() : <String, dynamic>{};
+    return Cached(StudentProgress.fromJson(m), fromCache: r.fromCache, savedAt: r.savedAt);
   }
 
   Future<void> submit(String assignmentId, String text) async {

@@ -36,7 +36,7 @@ Existing collections are unchanged. New collections (names prefixed to avoid cla
 | Collection | Purpose | Key indexes |
 |---|---|---|
 | `users` (+`role`, `isActive`) | all accounts | `email` unique, `role` |
-| `officialcourses` | institution courses (code, name, lecturer, join code) | `code` unique, `joinCode` unique |
+| `officialcourses` | institution courses (code, name, lecturer) | `code` unique |
 | `enrollments` | student ↔ course | `(courseId, studentId)` unique |
 | `classassignments` | assignments published by a lecturer | `courseId` |
 | `submissions` | student work + marks/feedback | `(assignmentId, studentId)` unique |
@@ -70,9 +70,9 @@ Existing collections are unchanged. New collections (names prefixed to avoid cla
 | Method | Path | Purpose |
 |---|---|---|
 | GET | /api/lecturer/dashboard | counts + recent submissions + latest announcements |
-| GET/POST | /api/lecturer/courses | own courses / create a course (becomes the lecturer) |
-| PUT | /api/lecturer/courses/:id | edit name/description |
-| GET | /api/lecturer/courses/:id/students | roster with submission counts (no private planner data) |
+| GET | /api/lecturer/courses | courses assigned to this lecturer (lecturers cannot create/edit/delete courses; those routes do not exist) |
+| GET | /api/lecturer/courses/:id/students | roster with submitted/graded counts, completion % and average % (no private planner data) |
+| GET | /api/lecturer/courses/:id/students/:studentId | one student's performance: every assignment with status, marks, feedback, completion %, average % (404 if not the lecturer's course or student not enrolled) |
 | GET/POST | /api/lecturer/courses/:id/assignments | list / create `{title,description?,dueDate,maxMarks?}` |
 | PUT/DELETE | /api/lecturer/assignments/:id | edit / delete (deletes its submissions) |
 | GET | /api/lecturer/assignments/:id/submissions | submissions |
@@ -83,9 +83,8 @@ Existing collections are unchanged. New collections (names prefixed to avoid cla
 ### Student
 | Method | Path | Purpose |
 |---|---|---|
-| POST | /api/student/enroll | `{joinCode}` (6 chars, case-insensitive, idempotent) |
-| GET | /api/student/courses | joined classes |
-| DELETE | /api/student/courses/:id | leave |
+| GET | /api/student/courses | courses the admin enrolled the student in (self-enrolment and leaving were removed: only an admin enrols) |
+| GET | /api/student/progress | the student's OWN results: overall + per course completion %, average %, average marks, each assignment's marks and feedback |
 | GET | /api/student/courses/:id/assignments | assignments + the student's own submission |
 | PUT | /api/student/assignments/:id/submission | `{text}` create/replace until graded (then 409) |
 | GET | /api/student/announcements | announcements of joined classes |
@@ -102,7 +101,8 @@ Existing collections are unchanged. New collections (names prefixed to avoid cla
 |---|---|
 | Student planner (courses, tasks, sessions, notes, events) | Full: create/edit/delete offline, queued and synced (unchanged) |
 | Student classes / assignments / announcements | **Read-only from cache** (last successful load) with an "offline" notice |
-| Join a class, submit/update work | **Online only** (not queued) |
+| Academic results (marks, average, completion) | **Read-only from cache** (last successful load) |
+| Submit/update work | **Online only** (not queued) |
 | Lecturer and admin panels | **Online only** – administrative and grading actions are never queued offline |
 
 ## 6. Registration "took too long" fix
@@ -127,3 +127,10 @@ Existing collections are unchanged. New collections (names prefixed to avoid cla
 - No push notifications; announcements are fetched when the screen opens.
 - No password reset / e-mail verification flow.
 - `npm audit --omit=dev` currently reports advisories in the `mongodb` driver pulled in by `mongoose` (not changed here; see the hand-over notes).
+
+## 7. Course, enrolment and progress rules (final decisions)
+- Only **admin** creates, edits, deletes courses, assigns lecturers and enrols/removes students (`/api/admin/...`). Lecturers get 403/404 on those; students 403.
+- Lecturers create/edit/delete **assignments** (and announcements) only in courses assigned to them; others answer 404.
+- Join codes were removed (no `joinCode` field, no `/api/student/enroll`).
+- Progress: `completionPercent = submitted / total assignments`; `averagePercent` = mean of marks/maxMarks over graded work only (`null` when nothing graded). Students read only their own submissions (queries are filtered by the authenticated user id).
+- Existing database note: if a database already contains `officialcourses` created by an earlier build of this branch, drop the obsolete unique index once, otherwise a second course without `joinCode` would clash: `db.officialcourses.dropIndex('joinCode_1')` (mongosh). Nothing else is deleted; old `joinCode` values are simply ignored.

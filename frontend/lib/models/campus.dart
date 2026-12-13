@@ -35,7 +35,6 @@ class CampusUser {
 
 class CampusCourse {
   final String id, code, name, description;
-  final String? joinCode; // only admins/lecturers receive it
   final String? lecturerId, lecturerName;
   final int studentCount, assignmentCount;
   const CampusCourse({
@@ -43,7 +42,6 @@ class CampusCourse {
     required this.code,
     required this.name,
     this.description = '',
-    this.joinCode,
     this.lecturerId,
     this.lecturerName,
     this.studentCount = 0,
@@ -57,7 +55,6 @@ class CampusCourse {
       code: _s(j, 'code'),
       name: _s(j, 'name'),
       description: _s(j, 'description'),
-      joinCode: j['joinCode']?.toString(),
       lecturerId: lec is Map ? lec['id']?.toString() : null,
       lecturerName: lec is Map ? lec['name']?.toString() : null,
       studentCount: _i(j, 'studentCount'),
@@ -152,7 +149,8 @@ class CampusAnnouncement {
 /// One enrolled student as seen by a lecturer (submission counts only, never private planner data).
 class RosterEntry {
   final String id, name, email, studentId, program;
-  final int submitted, graded;
+  final int submitted, graded, completionPercent;
+  final double? averagePercent;
   const RosterEntry({
     required this.id,
     required this.name,
@@ -161,6 +159,8 @@ class RosterEntry {
     this.program = '',
     this.submitted = 0,
     this.graded = 0,
+    this.completionPercent = 0,
+    this.averagePercent,
   });
 
   factory RosterEntry.fromJson(Map<String, dynamic> j) => RosterEntry(
@@ -171,7 +171,106 @@ class RosterEntry {
         program: _s(j, 'program'),
         submitted: _i(j, 'submitted'),
         graded: _i(j, 'graded'),
+        completionPercent: _i(j, 'completionPercent'),
+        averagePercent: _dbl(j['averagePercent']),
       );
+}
+
+double? _dbl(dynamic v) => v is num ? v.toDouble() : null;
+
+/// One assignment as it appears in a progress report (marks are null until graded).
+class ProgressItem {
+  final String assignmentId, courseCode, title, status, feedback;
+  final DateTime? dueDate;
+  final int maxMarks;
+  final num? marks;
+  const ProgressItem({
+    required this.assignmentId,
+    this.courseCode = '',
+    required this.title,
+    required this.status,
+    this.feedback = '',
+    this.dueDate,
+    this.maxMarks = 100,
+    this.marks,
+  });
+
+  bool get graded => status == 'graded';
+  bool get submitted => status != 'not_submitted';
+  double? get percent => graded && marks != null && maxMarks > 0 ? marks! / maxMarks * 100 : null;
+
+  factory ProgressItem.fromJson(Map<String, dynamic> j) => ProgressItem(
+        assignmentId: _s(j, 'assignmentId'),
+        courseCode: _s(j, 'courseCode'),
+        title: _s(j, 'title'),
+        status: _s(j, 'status'),
+        feedback: _s(j, 'feedback'),
+        dueDate: j['dueDate'] == null ? null : DateTime.tryParse(j['dueDate'].toString()),
+        maxMarks: j['maxMarks'] is num ? (j['maxMarks'] as num).toInt() : 100,
+        marks: j['marks'] is num ? j['marks'] as num : null,
+      );
+}
+
+/// Totals + per-assignment items. Used for a student's overall/per-course progress and for a lecturer's single-student view.
+class ProgressSummary {
+  final int totalAssignments, submitted, graded, completionPercent;
+  final double? averagePercent, averageMarks;
+  final List<ProgressItem> items;
+  const ProgressSummary({
+    this.totalAssignments = 0,
+    this.submitted = 0,
+    this.graded = 0,
+    this.completionPercent = 0,
+    this.averagePercent,
+    this.averageMarks,
+    this.items = const [],
+  });
+
+  factory ProgressSummary.fromJson(Map<String, dynamic> j) => ProgressSummary(
+        totalAssignments: _i(j, 'totalAssignments'),
+        submitted: _i(j, 'submitted'),
+        graded: _i(j, 'graded'),
+        completionPercent: _i(j, 'completionPercent'),
+        averagePercent: _dbl(j['averagePercent']),
+        averageMarks: _dbl(j['averageMarks']),
+        items: ((j['items'] as List?) ?? const []).whereType<Map>().map((e) => ProgressItem.fromJson(e.cast<String, dynamic>())).toList(),
+      );
+}
+
+class CourseProgress {
+  final String id, code, name;
+  final ProgressSummary summary;
+  const CourseProgress({required this.id, required this.code, required this.name, required this.summary});
+
+  factory CourseProgress.fromJson(Map<String, dynamic> j) =>
+      CourseProgress(id: _s(j, 'id'), code: _s(j, 'code'), name: _s(j, 'name'), summary: ProgressSummary.fromJson(j));
+}
+
+/// GET /student/progress
+class StudentProgress {
+  final ProgressSummary overall;
+  final List<CourseProgress> courses;
+  const StudentProgress(this.overall, this.courses);
+
+  factory StudentProgress.fromJson(Map<String, dynamic> j) => StudentProgress(
+        ProgressSummary.fromJson(((j['overall'] as Map?) ?? const {}).cast<String, dynamic>()),
+        ((j['courses'] as List?) ?? const []).whereType<Map>().map((e) => CourseProgress.fromJson(e.cast<String, dynamic>())).toList(),
+      );
+}
+
+/// GET /lecturer/courses/:id/students/:studentId
+class StudentPerformance {
+  final RosterEntry student;
+  final String courseCode, courseName;
+  final ProgressSummary summary;
+  const StudentPerformance(this.student, this.courseCode, this.courseName, this.summary);
+
+  factory StudentPerformance.fromJson(Map<String, dynamic> j) {
+    final course = ((j['course'] as Map?) ?? const {}).cast<String, dynamic>();
+    final sum = ProgressSummary.fromJson(j);
+    final st = RosterEntry.fromJson(((j['student'] as Map?) ?? const {}).cast<String, dynamic>());
+    return StudentPerformance(st, _s(course, 'code'), _s(course, 'name'), sum);
+  }
 }
 
 class AuditEntry {

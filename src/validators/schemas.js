@@ -85,7 +85,6 @@ const eventCheck = [(d) => !d.endTime || d.endTime > d.startTime, { message: 'En
 
 // ---------------------------------------------------------------- role-based features (admin / lecturer / student)
 const objectId = z.string().regex(/^[a-fA-F0-9]{24}$/, 'Must be a valid id');
-const joinCode = z.string().trim().toUpperCase().regex(/^[A-Z0-9]{6}$/, 'Join code has 6 letters/digits');
 
 /** Admin creates accounts. Only student/lecturer can be created here; admins come from the seed script. */
 const adminCreateUserSchema = z.object({
@@ -109,10 +108,6 @@ const officialCourseSchema = z.object({
   name: str(100, { min: 1 }),
   description: str(1000).optional().default(''),
 }).strict();
-const lecturerCourseUpdateSchema = z.object({
-  name: str(100, { min: 1 }),
-  description: str(1000).optional().default(''),
-}).strict();
 const assignLecturerSchema = z.object({ lecturerId: objectId.nullable() }).strict();
 const adminEnrollSchema = z.object({ studentId: objectId }).strict();
 
@@ -125,7 +120,6 @@ const classAssignmentSchema = z.object({
 const announcementSchema = z.object({ title: str(150, { min: 1 }), message: str(2000, { min: 1 }) }).strict();
 const gradeSchema = z.object({ marks: z.number().min(0).max(1000), feedback: str(1000).optional().default('') }).strict();
 
-const joinSchema = z.object({ joinCode }).strict();
 const submissionSchema = z.object({ text: str(5000, { min: 1 }) }).strict();
 
 /** Build { create, update } zod schemas for a resource. */
@@ -151,12 +145,10 @@ module.exports = {
   roleSchema,
   statusSchema,
   officialCourseSchema,
-  lecturerCourseUpdateSchema,
   assignLecturerSchema,
   adminEnrollSchema,
   classAssignmentSchema,
   announcementSchema,
   gradeSchema,
-  joinSchema,
   submissionSchema,
 };

@@ -6,6 +6,7 @@ const Submission = require('../models/Submission');
 const Announcement = require('../models/Announcement');
 const ApiError = require('../utils/ApiError');
 const { assertObjectId } = require('../utils/query');
+const { summarise } = require('../utils/progress');
 
 async function enrolledCourse(user, courseId) {
   assertObjectId(courseId, 'course id');
@@ -24,27 +25,11 @@ async function view(courses) {
   }));
 }
 
-async function enroll(user, joinCode) {
-  const course = await OfficialCourse.findOne({ joinCode });
-  if (!course) throw ApiError.notFound('No course found with that join code');
-  try {
-    await Enrollment.create({ courseId: course._id, studentId: user._id });
-  } catch (err) {
-    if (err.code !== 11000) throw err; // already enrolled: same result (idempotent)
-  }
-  return (await view([course]))[0];
-}
-
 async function listCourses(user) {
   const enrolments = await Enrollment.find({ studentId: user._id });
   if (!enrolments.length) return [];
   const courses = await OfficialCourse.find({ _id: { $in: enrolments.map((e) => e.courseId) } }).sort({ code: 1 });
   return view(courses);
-}
-
-async function leave(user, courseId) {
-  const course = await enrolledCourse(user, courseId);
-  await Enrollment.deleteMany({ courseId: course._id, studentId: user._id });
 }
 
 async function listAssignments(user, courseId) {
@@ -89,4 +74,27 @@ async function announcements(user) {
   return items.map((a) => ({ ...a.toJSON(), courseId: String(a.courseId), courseCode: code.get(String(a.courseId)) || '' }));
 }
 
-module.exports = { enroll, listCourses, leave, listAssignments, submit, announcements };
+/** The student's OWN results only: overall + per course + every assignment with marks and feedback. */
+async function progress(user) {
+  const enrolments = await Enrollment.find({ studentId: user._id });
+  const ids = enrolments.map((e) => e.courseId);
+  if (!ids.length) return { overall: summarise([], []), courses: [] };
+  const [courses, assignments, subs] = await Promise.all([
+    OfficialCourse.find({ _id: { $in: ids } }).sort({ code: 1 }),
+    ClassAssignment.find({ courseId: { $in: ids } }).sort({ dueDate: 1 }),
+    Submission.find({ studentId: user._id, courseId: { $in: ids } }),
+  ]);
+  const code = new Map(courses.map((c) => [String(c._id), c.code]));
+  const codeOf = (id) => code.get(String(id)) || '';
+  const overall = summarise(assignments, subs, codeOf);
+  return {
+    overall,
+    courses: courses.map((c) => {
+      const mine = assignments.filter((a) => String(a.courseId) === String(c._id));
+      const r = summarise(mine, subs.filter((s) => String(s.courseId) === String(c._id)), codeOf);
+      return { id: String(c._id), code: c.code, name: c.name, ...r };
+    }),
+  };
+}
+
+module.exports = { progress, listCourses, listAssignments, submit, announcements };
