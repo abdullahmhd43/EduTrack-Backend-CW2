@@ -3,7 +3,7 @@ const { env } = require('./env');
 
 async function connectDb(uri = env.mongoUri) {
   mongoose.set('strictQuery', true);
-  await mongoose.connect(uri, { serverSelectionTimeoutMS: 10000 });
+  await mongoose.connect(uri, { serverSelectionTimeoutMS: 10000, minPoolSize: 5 });
   return mongoose.connection;
 }
 
