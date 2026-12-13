@@ -54,7 +54,8 @@ class AppRoutes {
         page = CourseDetailScreen(courseId: a as String);
       case assignmentForm:
         final args = a is AssignmentFormArgs ? a : const AssignmentFormArgs();
-        page = AssignmentFormScreen(assignment: args.assignment, initialCourseId: args.courseId);
+        page = AssignmentFormScreen(
+            assignment: args.assignment, initialCourseId: args.courseId);
       case assignmentDetail:
         page = AssignmentDetailScreen(assignmentId: a as String);
       case sessionForm:
@@ -82,7 +83,9 @@ class AppRoutes {
       case results:
         page = const StudentResultsScreen();
     }
-    return page == null ? null : MaterialPageRoute(builder: (_) => page!, settings: s);
+    return page == null
+        ? null
+        : MaterialPageRoute(builder: (_) => page!, settings: s);
   }
 }
 

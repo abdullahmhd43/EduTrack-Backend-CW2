@@ -61,14 +61,21 @@ class AcademicEvent extends SyncModel {
       };
 
   @override
-  Map<String, Object?> toFields() =>
-      fields(title: title, type: type, date: date, startTime: startTime, endTime: endTime, location: location, description: description);
+  Map<String, Object?> toFields() => fields(
+      title: title,
+      type: type,
+      date: date,
+      startTime: startTime,
+      endTime: endTime,
+      location: location,
+      description: description);
 
   DateTime get day => Fmt.parseYmd(date);
 
   /// Start instant in local time.
   DateTime get startsAt {
     final p = startTime.split(':');
-    return DateTime(day.year, day.month, day.day, int.parse(p[0]), int.parse(p[1]));
+    return DateTime(
+        day.year, day.month, day.day, int.parse(p[0]), int.parse(p[1]));
   }
 }

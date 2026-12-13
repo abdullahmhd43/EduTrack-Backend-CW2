@@ -36,31 +36,41 @@ class StudentCampusRepository {
     }
   }
 
-  List<Map<String, dynamic>> _maps(dynamic v) => ((v as List?) ?? const []).whereType<Map>().map((e) => e.cast<String, dynamic>()).toList();
+  List<Map<String, dynamic>> _maps(dynamic v) => ((v as List?) ?? const [])
+      .whereType<Map>()
+      .map((e) => e.cast<String, dynamic>())
+      .toList();
 
   Future<Cached<List<CampusCourse>>> courses() async {
     final r = await _read('/student/courses');
-    return Cached(_maps(r.data).map(CampusCourse.fromJson).toList(), fromCache: r.fromCache, savedAt: r.savedAt);
+    return Cached(_maps(r.data).map(CampusCourse.fromJson).toList(),
+        fromCache: r.fromCache, savedAt: r.savedAt);
   }
 
   Future<Cached<List<CampusAssignment>>> assignments(String courseId) async {
     final r = await _read('/student/courses/$courseId/assignments');
-    return Cached(_maps(r.data).map(CampusAssignment.fromJson).toList(), fromCache: r.fromCache, savedAt: r.savedAt);
+    return Cached(_maps(r.data).map(CampusAssignment.fromJson).toList(),
+        fromCache: r.fromCache, savedAt: r.savedAt);
   }
 
   Future<Cached<List<CampusAnnouncement>>> announcements() async {
     final r = await _read('/student/announcements');
-    return Cached(_maps(r.data).map(CampusAnnouncement.fromJson).toList(), fromCache: r.fromCache, savedAt: r.savedAt);
+    return Cached(_maps(r.data).map(CampusAnnouncement.fromJson).toList(),
+        fromCache: r.fromCache, savedAt: r.savedAt);
   }
 
   /// Own marks, average and completion. Cached so the dashboard still shows the last results offline.
   Future<Cached<StudentProgress>> progress() async {
     final r = await _read('/student/progress');
-    final m = r.data is Map ? (r.data as Map).cast<String, dynamic>() : <String, dynamic>{};
-    return Cached(StudentProgress.fromJson(m), fromCache: r.fromCache, savedAt: r.savedAt);
+    final m = r.data is Map
+        ? (r.data as Map).cast<String, dynamic>()
+        : <String, dynamic>{};
+    return Cached(StudentProgress.fromJson(m),
+        fromCache: r.fromCache, savedAt: r.savedAt);
   }
 
   Future<void> submit(String assignmentId, String text) async {
-    await api.put('/student/assignments/$assignmentId/submission', {'text': text.trim()});
+    await api.put(
+        '/student/assignments/$assignmentId/submission', {'text': text.trim()});
   }
 }

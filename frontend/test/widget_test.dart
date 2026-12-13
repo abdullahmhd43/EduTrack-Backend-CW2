@@ -13,12 +13,17 @@ import 'helpers/fake_api.dart';
 
 AuthViewModel makeAuth() {
   final storage = SecureStorageService();
-  return AuthViewModel(repo: AuthRepository(FakeApi(), storage), storage: storage, apiConfig: ApiConfig('http://fake/api'));
+  return AuthViewModel(
+      repo: AuthRepository(FakeApi(), storage),
+      storage: storage,
+      apiConfig: ApiConfig('http://fake/api'));
 }
 
 void main() {
-  testWidgets('Login form validation shows errors for empty input', (tester) async {
-    await tester.pumpWidget(ChangeNotifierProvider<AuthViewModel>.value(value: makeAuth(), child: const MaterialApp(home: LoginScreen())));
+  testWidgets('Login form validation shows errors for empty input',
+      (tester) async {
+    await tester.pumpWidget(ChangeNotifierProvider<AuthViewModel>.value(
+        value: makeAuth(), child: const MaterialApp(home: LoginScreen())));
     await tester.tap(find.text('Log in'));
     await tester.pump();
     expect(find.text('Email is required'), findsOneWidget);
@@ -26,7 +31,8 @@ void main() {
   });
 
   testWidgets('Login form rejects an invalid email', (tester) async {
-    await tester.pumpWidget(ChangeNotifierProvider<AuthViewModel>.value(value: makeAuth(), child: const MaterialApp(home: LoginScreen())));
+    await tester.pumpWidget(ChangeNotifierProvider<AuthViewModel>.value(
+        value: makeAuth(), child: const MaterialApp(home: LoginScreen())));
     await tester.enterText(find.byType(TextFormField).first, 'not-an-email');
     await tester.tap(find.text('Log in'));
     await tester.pump();
@@ -34,7 +40,10 @@ void main() {
   });
 
   testWidgets('Custom ProgressRing renders its centre widget', (tester) async {
-    await tester.pumpWidget(const MaterialApp(home: Scaffold(body: Center(child: ProgressRing(value: 0.5, center: Text('50%'))))));
+    await tester.pumpWidget(const MaterialApp(
+        home: Scaffold(
+            body:
+                Center(child: ProgressRing(value: 0.5, center: Text('50%'))))));
     expect(find.text('50%'), findsOneWidget);
   });
 

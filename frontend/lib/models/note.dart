@@ -32,9 +32,15 @@ class Note extends SyncModel {
     );
   }
 
-  static Map<String, Object?> fields({String? courseId, required String title, required String content}) =>
-      {'courseClientId': courseId, 'title': title.trim(), 'content': content.trim()};
+  static Map<String, Object?> fields(
+          {String? courseId, required String title, required String content}) =>
+      {
+        'courseClientId': courseId,
+        'title': title.trim(),
+        'content': content.trim()
+      };
 
   @override
-  Map<String, Object?> toFields() => fields(courseId: courseId, title: title, content: content);
+  Map<String, Object?> toFields() =>
+      fields(courseId: courseId, title: title, content: content);
 }

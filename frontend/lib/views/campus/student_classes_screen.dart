@@ -49,15 +49,20 @@ class _StudentClassesScreenState extends State<StudentClassesScreen> {
           return RefreshIndicator(
             onRefresh: reload,
             child: ListView(padding: const EdgeInsets.all(16), children: [
-              if (data.courses.fromCache || data.news.fromCache) OfflineNotice(savedAt: cachedAt),
+              if (data.courses.fromCache || data.news.fromCache)
+                OfflineNotice(savedAt: cachedAt),
               if (courses.isEmpty)
                 AppCard(
                   child: Column(children: [
                     const Icon(Icons.school_outlined, size: 40),
                     const SizedBox(height: 8),
-                    Text('You are not enrolled in any course yet', style: t.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                    Text('You are not enrolled in any course yet',
+                        style: t.textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w700)),
                     const SizedBox(height: 4),
-                    const Text('An administrator enrols students in courses. Contact the academic office if one is missing.', textAlign: TextAlign.center),
+                    const Text(
+                        'An administrator enrols students in courses. Contact the academic office if one is missing.',
+                        textAlign: TextAlign.center),
                   ]),
                 )
               else
@@ -66,16 +71,26 @@ class _StudentClassesScreenState extends State<StudentClassesScreen> {
                     padding: const EdgeInsets.only(bottom: 10),
                     child: AppCard(
                       onTap: () async {
-                        await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => StudentClassScreen(course: c)));
+                        await Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                                builder: (_) => StudentClassScreen(course: c)));
                         reload();
                       },
                       child: Row(children: [
                         Expanded(
-                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(c.code, style: t.textTheme.labelLarge?.copyWith(color: t.colorScheme.primary, fontWeight: FontWeight.w700)),
-                            Text(c.name, style: t.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-                            if (c.lecturerName != null) Text('Lecturer: ${c.lecturerName}'),
-                          ]),
+                          child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(c.code,
+                                    style: t.textTheme.labelLarge?.copyWith(
+                                        color: t.colorScheme.primary,
+                                        fontWeight: FontWeight.w700)),
+                                Text(c.name,
+                                    style: t.textTheme.titleMedium?.copyWith(
+                                        fontWeight: FontWeight.w700)),
+                                if (c.lecturerName != null)
+                                  Text('Lecturer: ${c.lecturerName}'),
+                              ]),
                         ),
                         const Icon(Icons.chevron_right),
                       ]),
@@ -87,12 +102,17 @@ class _StudentClassesScreenState extends State<StudentClassesScreen> {
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
                     child: AppCard(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('${a.courseCode} · ${a.title}', style: t.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-                        Text(Fmt.dateTime(a.createdAt), style: t.textTheme.bodySmall),
-                        const SizedBox(height: 6),
-                        Text(a.message),
-                      ]),
+                      child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('${a.courseCode} · ${a.title}',
+                                style: t.textTheme.titleSmall
+                                    ?.copyWith(fontWeight: FontWeight.w700)),
+                            Text(Fmt.dateTime(a.createdAt),
+                                style: t.textTheme.bodySmall),
+                            const SizedBox(height: 6),
+                            Text(a.message),
+                          ]),
                     ),
                   ),
               ],

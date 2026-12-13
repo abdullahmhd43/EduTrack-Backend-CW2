@@ -4,8 +4,11 @@ import 'user.dart';
 /// submissions and announcements. They are separate from the student's private offline planner models.
 
 String _s(Map<String, dynamic> j, String k) => (j[k] ?? '').toString();
-int _i(Map<String, dynamic> j, String k) => (j[k] is num) ? (j[k] as num).toInt() : 0;
-DateTime _d(Map<String, dynamic> j, String k) => DateTime.tryParse(_s(j, k))?.toLocal() ?? DateTime.fromMillisecondsSinceEpoch(0);
+int _i(Map<String, dynamic> j, String k) =>
+    (j[k] is num) ? (j[k] as num).toInt() : 0;
+DateTime _d(Map<String, dynamic> j, String k) =>
+    DateTime.tryParse(_s(j, k))?.toLocal() ??
+    DateTime.fromMillisecondsSinceEpoch(0);
 
 /// A user as listed by the administrator.
 class CampusUser {
@@ -96,7 +99,8 @@ class CampusAssignment {
   final String id, courseId, title, description;
   final DateTime dueDate;
   final int maxMarks, submissionCount, pendingCount;
-  final CampusSubmission? submission; // the signed-in student's own work (student view only)
+  final CampusSubmission?
+      submission; // the signed-in student's own work (student view only)
   const CampusAssignment({
     required this.id,
     required this.courseId,
@@ -120,7 +124,9 @@ class CampusAssignment {
         maxMarks: j['maxMarks'] is num ? (j['maxMarks'] as num).toInt() : 100,
         submissionCount: _i(j, 'submissionCount'),
         pendingCount: _i(j, 'pendingCount'),
-        submission: j['submission'] is Map<String, dynamic> ? CampusSubmission.fromJson(j['submission'] as Map<String, dynamic>) : null,
+        submission: j['submission'] is Map<String, dynamic>
+            ? CampusSubmission.fromJson(j['submission'] as Map<String, dynamic>)
+            : null,
       );
 }
 
@@ -136,7 +142,8 @@ class CampusAnnouncement {
     required this.createdAt,
   });
 
-  factory CampusAnnouncement.fromJson(Map<String, dynamic> j) => CampusAnnouncement(
+  factory CampusAnnouncement.fromJson(Map<String, dynamic> j) =>
+      CampusAnnouncement(
         id: _s(j, 'id'),
         courseId: _s(j, 'courseId'),
         courseCode: _s(j, 'courseCode'),
@@ -197,7 +204,8 @@ class ProgressItem {
 
   bool get graded => status == 'graded';
   bool get submitted => status != 'not_submitted';
-  double? get percent => graded && marks != null && maxMarks > 0 ? marks! / maxMarks * 100 : null;
+  double? get percent =>
+      graded && marks != null && maxMarks > 0 ? marks! / maxMarks * 100 : null;
 
   factory ProgressItem.fromJson(Map<String, dynamic> j) => ProgressItem(
         assignmentId: _s(j, 'assignmentId'),
@@ -205,7 +213,9 @@ class ProgressItem {
         title: _s(j, 'title'),
         status: _s(j, 'status'),
         feedback: _s(j, 'feedback'),
-        dueDate: j['dueDate'] == null ? null : DateTime.tryParse(j['dueDate'].toString()),
+        dueDate: j['dueDate'] == null
+            ? null
+            : DateTime.tryParse(j['dueDate'].toString()),
         maxMarks: j['maxMarks'] is num ? (j['maxMarks'] as num).toInt() : 100,
         marks: j['marks'] is num ? j['marks'] as num : null,
       );
@@ -233,17 +243,27 @@ class ProgressSummary {
         completionPercent: _i(j, 'completionPercent'),
         averagePercent: _dbl(j['averagePercent']),
         averageMarks: _dbl(j['averageMarks']),
-        items: ((j['items'] as List?) ?? const []).whereType<Map>().map((e) => ProgressItem.fromJson(e.cast<String, dynamic>())).toList(),
+        items: ((j['items'] as List?) ?? const [])
+            .whereType<Map>()
+            .map((e) => ProgressItem.fromJson(e.cast<String, dynamic>()))
+            .toList(),
       );
 }
 
 class CourseProgress {
   final String id, code, name;
   final ProgressSummary summary;
-  const CourseProgress({required this.id, required this.code, required this.name, required this.summary});
+  const CourseProgress(
+      {required this.id,
+      required this.code,
+      required this.name,
+      required this.summary});
 
-  factory CourseProgress.fromJson(Map<String, dynamic> j) =>
-      CourseProgress(id: _s(j, 'id'), code: _s(j, 'code'), name: _s(j, 'name'), summary: ProgressSummary.fromJson(j));
+  factory CourseProgress.fromJson(Map<String, dynamic> j) => CourseProgress(
+      id: _s(j, 'id'),
+      code: _s(j, 'code'),
+      name: _s(j, 'name'),
+      summary: ProgressSummary.fromJson(j));
 }
 
 /// GET /student/progress
@@ -253,8 +273,12 @@ class StudentProgress {
   const StudentProgress(this.overall, this.courses);
 
   factory StudentProgress.fromJson(Map<String, dynamic> j) => StudentProgress(
-        ProgressSummary.fromJson(((j['overall'] as Map?) ?? const {}).cast<String, dynamic>()),
-        ((j['courses'] as List?) ?? const []).whereType<Map>().map((e) => CourseProgress.fromJson(e.cast<String, dynamic>())).toList(),
+        ProgressSummary.fromJson(
+            ((j['overall'] as Map?) ?? const {}).cast<String, dynamic>()),
+        ((j['courses'] as List?) ?? const [])
+            .whereType<Map>()
+            .map((e) => CourseProgress.fromJson(e.cast<String, dynamic>()))
+            .toList(),
       );
 }
 
@@ -263,12 +287,14 @@ class StudentPerformance {
   final RosterEntry student;
   final String courseCode, courseName;
   final ProgressSummary summary;
-  const StudentPerformance(this.student, this.courseCode, this.courseName, this.summary);
+  const StudentPerformance(
+      this.student, this.courseCode, this.courseName, this.summary);
 
   factory StudentPerformance.fromJson(Map<String, dynamic> j) {
     final course = ((j['course'] as Map?) ?? const {}).cast<String, dynamic>();
     final sum = ProgressSummary.fromJson(j);
-    final st = RosterEntry.fromJson(((j['student'] as Map?) ?? const {}).cast<String, dynamic>());
+    final st = RosterEntry.fromJson(
+        ((j['student'] as Map?) ?? const {}).cast<String, dynamic>());
     return StudentPerformance(st, _s(course, 'code'), _s(course, 'name'), sum);
   }
 }
@@ -276,10 +302,17 @@ class StudentPerformance {
 class AuditEntry {
   final String actorName, action, details;
   final DateTime createdAt;
-  const AuditEntry({required this.actorName, required this.action, this.details = '', required this.createdAt});
+  const AuditEntry(
+      {required this.actorName,
+      required this.action,
+      this.details = '',
+      required this.createdAt});
 
-  factory AuditEntry.fromJson(Map<String, dynamic> j) =>
-      AuditEntry(actorName: _s(j, 'actorName'), action: _s(j, 'action'), details: _s(j, 'details'), createdAt: _d(j, 'createdAt'));
+  factory AuditEntry.fromJson(Map<String, dynamic> j) => AuditEntry(
+      actorName: _s(j, 'actorName'),
+      action: _s(j, 'action'),
+      details: _s(j, 'details'),
+      createdAt: _d(j, 'createdAt'));
 }
 
 /// A page of results from a paginated admin endpoint.

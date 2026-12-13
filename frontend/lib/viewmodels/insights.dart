@@ -21,7 +21,12 @@ class Activity {
 
 /// Pure statistics computed from real database records (no hard-coded numbers). Easy to unit test.
 class Insights {
-  final int totalCourses, totalAssignments, completed, pending, overdue, totalNotes;
+  final int totalCourses,
+      totalAssignments,
+      completed,
+      pending,
+      overdue,
+      totalNotes;
   final double completionRate;
   final List<Assignment> upcomingDeadlines;
   final List<StudySession> todaySessions;
@@ -51,12 +56,25 @@ class Insights {
   });
 
   int get weeklyPlannedMinutes => plannedMinutesByDay.fold(0, (a, b) => a + b);
-  int get weeklyCompletedMinutes => completedMinutesByDay.fold(0, (a, b) => a + b);
+  int get weeklyCompletedMinutes =>
+      completedMinutesByDay.fold(0, (a, b) => a + b);
 
   static const empty = Insights(
-    totalCourses: 0, totalAssignments: 0, completed: 0, pending: 0, overdue: 0, totalNotes: 0, completionRate: 0,
-    upcomingDeadlines: [], todaySessions: [], upcomingEvents: [], plannedMinutesByDay: [0, 0, 0, 0, 0, 0, 0],
-    completedMinutesByDay: [0, 0, 0, 0, 0, 0, 0], sessionHistory: [], courseProgress: [], recent: [],
+    totalCourses: 0,
+    totalAssignments: 0,
+    completed: 0,
+    pending: 0,
+    overdue: 0,
+    totalNotes: 0,
+    completionRate: 0,
+    upcomingDeadlines: [],
+    todaySessions: [],
+    upcomingEvents: [],
+    plannedMinutesByDay: [0, 0, 0, 0, 0, 0, 0],
+    completedMinutesByDay: [0, 0, 0, 0, 0, 0, 0],
+    sessionHistory: [],
+    courseProgress: [],
+    recent: [],
   );
 
   static Insights compute({
@@ -68,13 +86,18 @@ class Insights {
     required DateTime now,
   }) {
     final done = assignments.where((a) => a.isCompleted).length;
-    final overdue = assignments.where((a) => a.statusAt(now) == AssignmentStatus.overdue).length;
+    final overdue = assignments
+        .where((a) => a.statusAt(now) == AssignmentStatus.overdue)
+        .length;
 
-    final upcoming = assignments.where((a) => !a.isCompleted && !a.dueDate.isBefore(now)).toList()
+    final upcoming = assignments
+        .where((a) => !a.isCompleted && !a.dueDate.isBefore(now))
+        .toList()
       ..sort((a, b) => a.dueDate.compareTo(b.dueDate));
 
     final todayKey = Fmt.ymd(now);
-    final today = sessions.where((s) => s.date == todayKey).toList()..sort((a, b) => a.startTime.compareTo(b.startTime));
+    final today = sessions.where((s) => s.date == todayKey).toList()
+      ..sort((a, b) => a.startTime.compareTo(b.startTime));
 
     final monday = Fmt.startOfWeek(now);
     final planned = List<int>.filled(7, 0);
@@ -88,14 +111,18 @@ class Insights {
     }
 
     final history = sessions.where((s) => s.completed).toList()
-      ..sort((a, b) => '${b.date} ${b.startTime}'.compareTo('${a.date} ${a.startTime}'));
+      ..sort((a, b) =>
+          '${b.date} ${b.startTime}'.compareTo('${a.date} ${a.startTime}'));
 
     final progress = courses.map((c) {
       final mine = assignments.where((a) => a.courseId == c.localId).toList();
-      return CourseProgress(c, mine.length, mine.where((a) => a.isCompleted).length);
+      return CourseProgress(
+          c, mine.length, mine.where((a) => a.isCompleted).length);
     }).toList();
 
-    final nextEvents = events.where((e) => !e.startsAt.isBefore(Fmt.dayOnly(now))).toList()
+    final nextEvents = events
+        .where((e) => !e.startsAt.isBefore(Fmt.dayOnly(now)))
+        .toList()
       ..sort((a, b) => a.startsAt.compareTo(b.startsAt));
 
     final recent = <Activity>[

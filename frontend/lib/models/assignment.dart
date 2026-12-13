@@ -60,11 +60,17 @@ class Assignment extends SyncModel {
 
   @override
   Map<String, Object?> toFields() => fields(
-      courseId: courseId, title: title, description: description, dueDate: dueDate, priority: priority, status: storedStatus);
+      courseId: courseId,
+      title: title,
+      description: description,
+      dueDate: dueDate,
+      priority: priority,
+      status: storedStatus);
 
   /// "Overdue" is derived: not completed and the due date has passed.
   AssignmentStatus statusAt(DateTime now) {
-    if (storedStatus == AssignmentStatus.completed) return AssignmentStatus.completed;
+    if (storedStatus == AssignmentStatus.completed)
+      return AssignmentStatus.completed;
     if (dueDate.isBefore(now)) return AssignmentStatus.overdue;
     return storedStatus;
   }

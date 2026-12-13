@@ -48,18 +48,33 @@ class ProfileScreen extends StatelessWidget {
             CircleAvatar(
               radius: 32,
               backgroundColor: s.primaryContainer,
-              child: Text(user.name.isEmpty ? '?' : user.name[0].toUpperCase(), style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: s.onPrimaryContainer)),
+              child: Text(user.name.isEmpty ? '?' : user.name[0].toUpperCase(),
+                  style: TextStyle(
+                      fontSize: 26,
+                      fontWeight: FontWeight.w800,
+                      color: s.onPrimaryContainer)),
             ),
             const SizedBox(width: 16),
             Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(user.name, style: t.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
-                Text(user.email, style: t.textTheme.bodyMedium),
-                const SizedBox(height: 4),
-                Chip(label: Text(user.role.label), visualDensity: VisualDensity.compact, padding: EdgeInsets.zero),
-              ]),
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(user.name,
+                        style: t.textTheme.titleLarge
+                            ?.copyWith(fontWeight: FontWeight.w800)),
+                    Text(user.email, style: t.textTheme.bodyMedium),
+                    const SizedBox(height: 4),
+                    Chip(
+                        label: Text(user.role.label),
+                        visualDensity: VisualDensity.compact,
+                        padding: EdgeInsets.zero),
+                  ]),
             ),
-            IconButton(tooltip: 'Edit profile', icon: const Icon(Icons.edit_outlined), onPressed: () => Navigator.of(context).pushNamed(AppRoutes.editProfile)),
+            IconButton(
+                tooltip: 'Edit profile',
+                icon: const Icon(Icons.edit_outlined),
+                onPressed: () =>
+                    Navigator.of(context).pushNamed(AppRoutes.editProfile)),
           ]),
         ),
         if (user.isStudent) ...[
@@ -67,8 +82,16 @@ class ProfileScreen extends StatelessWidget {
           AppCard(
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: Column(children: [
-              ListTile(leading: const Icon(Icons.badge_outlined), title: const Text('Student ID'), subtitle: Text(user.studentId.isEmpty ? 'Not set' : user.studentId)),
-              ListTile(leading: const Icon(Icons.school_outlined), title: const Text('Programme'), subtitle: Text(user.program.isEmpty ? 'Not set' : user.program)),
+              ListTile(
+                  leading: const Icon(Icons.badge_outlined),
+                  title: const Text('Student ID'),
+                  subtitle: Text(
+                      user.studentId.isEmpty ? 'Not set' : user.studentId)),
+              ListTile(
+                  leading: const Icon(Icons.school_outlined),
+                  title: const Text('Programme'),
+                  subtitle:
+                      Text(user.program.isEmpty ? 'Not set' : user.program)),
             ]),
           ),
         ],
@@ -80,23 +103,31 @@ class ProfileScreen extends StatelessWidget {
               ListTile(
                 leading: const Icon(Icons.sync_alt),
                 title: const Text('Sync Center'),
-                subtitle: Text(sync.lastSyncedAt == null ? 'Not synced yet' : 'Last synced ${Fmt.dateTime(sync.lastSyncedAt!)}'),
+                subtitle: Text(sync.lastSyncedAt == null
+                    ? 'Not synced yet'
+                    : 'Last synced ${Fmt.dateTime(sync.lastSyncedAt!)}'),
                 trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.of(context).pushNamed(AppRoutes.syncCenter),
+                onTap: () =>
+                    Navigator.of(context).pushNamed(AppRoutes.syncCenter),
               ),
             ListTile(
               leading: const Icon(Icons.dns_outlined),
               title: const Text('Server address'),
-              subtitle: Text(auth.apiConfig.baseUrl, maxLines: 1, overflow: TextOverflow.ellipsis),
+              subtitle: Text(auth.apiConfig.baseUrl,
+                  maxLines: 1, overflow: TextOverflow.ellipsis),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => showServerUrlDialog(context),
             ),
-            const ListTile(leading: Icon(Icons.info_outline), title: Text('About'), subtitle: Text('EduTrack 1.0.0 · CI6330 Coursework 2')),
+            const ListTile(
+                leading: Icon(Icons.info_outline),
+                title: Text('About'),
+                subtitle: Text('EduTrack 1.0.0 · CI6330 Coursework 2')),
           ]),
         ),
         const SizedBox(height: 20),
         OutlinedButton.icon(
-          style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(50), foregroundColor: s.error),
+          style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(50), foregroundColor: s.error),
           onPressed: () => _logout(context),
           icon: const Icon(Icons.logout),
           label: const Text('Log out'),

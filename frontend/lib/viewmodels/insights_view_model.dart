@@ -26,10 +26,17 @@ class InsightsViewModel extends ChangeNotifier {
   Timer? _debounce;
   bool _disposed = false;
 
-  InsightsViewModel({required this.courses, required this.assignments, required this.sessions, required this.events, required this.notes, required this.store}) {
+  InsightsViewModel(
+      {required this.courses,
+      required this.assignments,
+      required this.sessions,
+      required this.events,
+      required this.notes,
+      required this.store}) {
     _sub = store.changes.listen((_) {
       _debounce?.cancel();
-      _debounce = Timer(const Duration(milliseconds: 150), () => load(silent: true));
+      _debounce =
+          Timer(const Duration(milliseconds: 150), () => load(silent: true));
     });
   }
 

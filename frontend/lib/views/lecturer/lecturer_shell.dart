@@ -27,7 +27,8 @@ class _LecturerShellState extends State<LecturerShell> {
       body: SafeArea(
         bottom: false,
         child: IndexedStack(index: _index, children: [
-          LecturerDashboardScreen(key: ValueKey('dash$_refresh'), onOpenCourses: () => _go(1)),
+          LecturerDashboardScreen(
+              key: ValueKey('dash$_refresh'), onOpenCourses: () => _go(1)),
           LecturerCoursesScreen(key: ValueKey('courses$_refresh')),
           const ProfileScreen(),
         ]),
@@ -36,9 +37,18 @@ class _LecturerShellState extends State<LecturerShell> {
         selectedIndex: _index,
         onDestinationSelected: _go,
         destinations: const [
-          NavigationDestination(icon: Icon(Icons.dashboard_outlined), selectedIcon: Icon(Icons.dashboard), label: 'Dashboard'),
-          NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: 'Courses'),
-          NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Account'),
+          NavigationDestination(
+              icon: Icon(Icons.dashboard_outlined),
+              selectedIcon: Icon(Icons.dashboard),
+              label: 'Dashboard'),
+          NavigationDestination(
+              icon: Icon(Icons.menu_book_outlined),
+              selectedIcon: Icon(Icons.menu_book),
+              label: 'Courses'),
+          NavigationDestination(
+              icon: Icon(Icons.person_outline),
+              selectedIcon: Icon(Icons.person),
+              label: 'Account'),
         ],
       ),
     );

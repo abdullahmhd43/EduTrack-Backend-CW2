@@ -27,7 +27,8 @@ class ConflictInfo {
   final String label;
   final bool deletedOnServer;
   final List<FieldDiff> diffs;
-  const ConflictInfo(this.spec, this.localId, this.label, this.deletedOnServer, this.diffs);
+  const ConflictInfo(
+      this.spec, this.localId, this.label, this.deletedOnServer, this.diffs);
 }
 
 /// Offline-first synchronisation engine.
@@ -55,7 +56,11 @@ class SyncService extends ChangeNotifier {
   Timer? _debounce;
   Timer? _periodic;
 
-  SyncService({required this.store, required this.api, required this.connectivity, required this.user});
+  SyncService(
+      {required this.store,
+      required this.api,
+      required this.connectivity,
+      required this.user});
 
   SyncState get state => _running ? SyncState.syncing : _state;
   bool get isOnline => connectivity.isOnline;
@@ -78,7 +83,8 @@ class SyncService extends ChangeNotifier {
     });
     // Retry mechanism: periodically retry while there is unsynchronised work.
     _periodic = Timer.periodic(const Duration(seconds: 45), (_) {
-      if (user.userId != null && (pendingCount > 0 || !connectivity.isOnline)) syncNow();
+      if (user.userId != null && (pendingCount > 0 || !connectivity.isOnline))
+        syncNow();
     });
     notifyListeners();
   }
@@ -137,7 +143,9 @@ class SyncService extends ChangeNotifier {
       await _pull(uid);
       hadFailures = failures > 0;
       lastSyncedAt = DateTime.now();
-      lastError = hadFailures ? 'Some changes could not be synced. They will be retried.' : null;
+      lastError = hadFailures
+          ? 'Some changes could not be synced. They will be retried.'
+          : null;
       _state = hadFailures ? SyncState.failed : SyncState.synced;
     } on NetworkException {
       connectivity.reportFailure();
@@ -164,7 +172,8 @@ class SyncService extends ChangeNotifier {
     var failures = 0;
     final queue = await store.queue(uid);
     for (final spec in Specs.all) {
-      for (final item in queue.where((q) => q.entity == spec.table && q.operation != SyncOp.delete)) {
+      for (final item in queue.where(
+          (q) => q.entity == spec.table && q.operation != SyncOp.delete)) {
         if (item.attempts >= AppConfig.maxSyncAttempts) {
           failures++;
           continue;
@@ -173,7 +182,8 @@ class SyncService extends ChangeNotifier {
       }
     }
     for (final spec in Specs.all.reversed) {
-      for (final item in queue.where((q) => q.entity == spec.table && q.operation == SyncOp.delete)) {
+      for (final item in queue.where(
+          (q) => q.entity == spec.table && q.operation == SyncOp.delete)) {
         if (item.attempts >= AppConfig.maxSyncAttempts) {
           failures++;
           continue;
@@ -198,12 +208,16 @@ class SyncService extends ChangeNotifier {
     try {
       final Map<String, dynamic> res;
       if (serverId == null) {
-        res = await api.post(spec.apiPath, {...body, 'clientId': row['localId']});
+        res =
+            await api.post(spec.apiPath, {...body, 'clientId': row['localId']});
       } else {
         final base = row['serverUpdatedAt'];
-        res = await api.put('${spec.apiPath}/$serverId', {...body, if (base != null) 'baseUpdatedAt': base});
+        res = await api.put('${spec.apiPath}/$serverId',
+            {...body, if (base != null) 'baseUpdatedAt': base});
       }
-      await _applyPushed(spec, item, pushedAt, res['data'] as Map<String, dynamic>, duplicate: res['duplicate'] == true);
+      await _applyPushed(
+          spec, item, pushedAt, res['data'] as Map<String, dynamic>,
+          duplicate: res['duplicate'] == true);
       return true;
     } on ConflictException catch (e) {
       await _markConflict(spec, item.localId, e.serverVersion ?? const {});
@@ -225,7 +239,9 @@ class SyncService extends ChangeNotifier {
     }
   }
 
-  Future<void> _applyPushed(EntitySpec spec, QueueItem item, String pushedAt, Map<String, dynamic> doc, {required bool duplicate}) async {
+  Future<void> _applyPushed(EntitySpec spec, QueueItem item, String pushedAt,
+      Map<String, dynamic> doc,
+      {required bool duplicate}) async {
     final current = await store.find(spec, item.localId);
     if (current == null) return;
     final values = <String, Object?>{
@@ -241,14 +257,20 @@ class SyncService extends ChangeNotifier {
       await store.updateRaw(spec, item.localId, values);
       await store.enqueue(item.userId, spec, item.localId, SyncOp.update);
     } else {
-      await store.updateRaw(spec, item.localId, {...values, 'syncStatus': SyncStatus.synced});
+      await store.updateRaw(
+          spec, item.localId, {...values, 'syncStatus': SyncStatus.synced});
       await store.dequeue(spec.table, item.localId);
     }
   }
 
-  Future<void> _markConflict(EntitySpec spec, String localId, Map<String, dynamic> serverDoc) async {
-    await store.updateRaw(spec, localId, {'syncStatus': SyncStatus.conflict, 'conflictData': jsonEncode(serverDoc)});
-    await store.dequeue(spec.table, localId); // stop retrying until the user decides
+  Future<void> _markConflict(
+      EntitySpec spec, String localId, Map<String, dynamic> serverDoc) async {
+    await store.updateRaw(spec, localId, {
+      'syncStatus': SyncStatus.conflict,
+      'conflictData': jsonEncode(serverDoc)
+    });
+    await store.dequeue(
+        spec.table, localId); // stop retrying until the user decides
   }
 
   Future<bool> _pushDelete(EntitySpec spec, QueueItem item) async {
@@ -267,7 +289,8 @@ class SyncService extends ChangeNotifier {
       await store.purge(spec, item.localId);
       return true;
     } on NotFoundException {
-      await store.purge(spec, item.localId); // already gone: deleting twice is fine (idempotent)
+      await store.purge(spec,
+          item.localId); // already gone: deleting twice is fine (idempotent)
       return true;
     } on NetworkException {
       rethrow;
@@ -286,7 +309,8 @@ class SyncService extends ChangeNotifier {
     final docs = <EntitySpec, List<Map<String, dynamic>>>{};
     for (final spec in Specs.all) {
       final res = await api.get(spec.apiPath);
-      docs[spec] = ((res['data'] as List?) ?? const []).cast<Map<String, dynamic>>();
+      docs[spec] =
+          ((res['data'] as List?) ?? const []).cast<Map<String, dynamic>>();
     }
     for (final spec in Specs.all) {
       await _reconcileUpserts(uid, spec, docs[spec]!, now);
@@ -296,8 +320,12 @@ class SyncService extends ChangeNotifier {
     }
   }
 
-  Future<void> _reconcileUpserts(String uid, EntitySpec spec, List<Map<String, dynamic>> docs, String now) async {
-    final local = {for (final r in await store.all(spec, uid, withDeleted: true)) r['localId'] as String: r};
+  Future<void> _reconcileUpserts(String uid, EntitySpec spec,
+      List<Map<String, dynamic>> docs, String now) async {
+    final local = {
+      for (final r in await store.all(spec, uid, withDeleted: true))
+        r['localId'] as String: r
+    };
     for (final doc in docs) {
       final clientId = doc['clientId'] as String?;
       if (clientId == null) continue;
@@ -321,8 +349,10 @@ class SyncService extends ChangeNotifier {
         } catch (_) {
           // e.g. parent missing locally: skipped, will be retried on the next pull
         }
-      } else if (row['syncStatus'] == SyncStatus.synced && row['deletedAt'] == null) {
-        if (row['serverUpdatedAt'] != doc['updatedAt'] || row['serverId'] == null) {
+      } else if (row['syncStatus'] == SyncStatus.synced &&
+          row['deletedAt'] == null) {
+        if (row['serverUpdatedAt'] != doc['updatedAt'] ||
+            row['serverId'] == null) {
           await store.updateRaw(spec, clientId, {
             ...fields,
             'serverId': doc['id'],
@@ -336,15 +366,22 @@ class SyncService extends ChangeNotifier {
     }
   }
 
-  Future<void> _reconcileRemovals(String uid, EntitySpec spec, List<Map<String, dynamic>> docs) async {
+  Future<void> _reconcileRemovals(
+      String uid, EntitySpec spec, List<Map<String, dynamic>> docs) async {
     final serverIds = docs.map((d) => d['id']).toSet();
     for (final row in await store.all(spec, uid)) {
       final sid = row['serverId'];
-      if (sid == null || row['syncStatus'] != SyncStatus.synced || serverIds.contains(sid)) continue;
+      if (sid == null ||
+          row['syncStatus'] != SyncStatus.synced ||
+          serverIds.contains(sid)) continue;
       final localId = row['localId'] as String;
       // Deleted on another device. Do not destroy unsynced local work that depends on it: re-create instead.
       if (spec == Specs.course && await store.hasDependents(localId)) {
-        await store.updateRaw(spec, localId, {'serverId': null, 'serverUpdatedAt': null, 'syncStatus': SyncStatus.pending});
+        await store.updateRaw(spec, localId, {
+          'serverId': null,
+          'serverUpdatedAt': null,
+          'syncStatus': SyncStatus.pending
+        });
         await store.enqueue(uid, spec, localId, SyncOp.create);
       } else {
         await store.purge(spec, localId);
@@ -370,7 +407,8 @@ class SyncService extends ChangeNotifier {
             if (a != b) diffs.add(FieldDiff(f, a, b));
           }
         }
-        out.add(ConflictInfo(spec, row['localId'] as String, '${row[spec.labelField] ?? ''}', deleted, diffs));
+        out.add(ConflictInfo(spec, row['localId'] as String,
+            '${row[spec.labelField] ?? ''}', deleted, diffs));
       }
     }
     return out;
@@ -390,13 +428,20 @@ class SyncService extends ChangeNotifier {
     final row = await store.find(c.spec, c.localId);
     if (row == null) return;
     if (c.deletedOnServer) {
-      await store.updateRaw(c.spec, c.localId,
-          {'serverId': null, 'serverUpdatedAt': null, 'syncStatus': SyncStatus.pending, 'conflictData': null});
+      await store.updateRaw(c.spec, c.localId, {
+        'serverId': null,
+        'serverUpdatedAt': null,
+        'syncStatus': SyncStatus.pending,
+        'conflictData': null
+      });
       await store.enqueue(uid, c.spec, c.localId, SyncOp.create);
     } else {
       final server = _decode(row['conflictData']);
-      await store.updateRaw(c.spec, c.localId,
-          {'serverUpdatedAt': server['updatedAt'], 'syncStatus': SyncStatus.pending, 'conflictData': null});
+      await store.updateRaw(c.spec, c.localId, {
+        'serverUpdatedAt': server['updatedAt'],
+        'syncStatus': SyncStatus.pending,
+        'conflictData': null
+      });
       await store.enqueue(uid, c.spec, c.localId, SyncOp.update);
     }
     await _refreshCounts();

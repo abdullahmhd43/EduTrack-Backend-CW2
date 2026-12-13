@@ -39,11 +39,21 @@ class _AdminCoursesScreenState extends State<AdminCoursesScreen> {
       context,
       title: 'New course',
       fields: [
-        AppTextField(controller: code, label: 'Course code', icon: Icons.tag, validator: (v) => Validators.required(v, 'Code')),
-        AppTextField(controller: name, label: 'Course name', icon: Icons.menu_book_outlined, validator: (v) => Validators.required(v, 'Name')),
-        AppTextField(controller: desc, label: 'Description (optional)', maxLines: 3),
+        AppTextField(
+            controller: code,
+            label: 'Course code',
+            icon: Icons.tag,
+            validator: (v) => Validators.required(v, 'Code')),
+        AppTextField(
+            controller: name,
+            label: 'Course name',
+            icon: Icons.menu_book_outlined,
+            validator: (v) => Validators.required(v, 'Name')),
+        AppTextField(
+            controller: desc, label: 'Description (optional)', maxLines: 3),
       ],
-      onSubmit: () => repo.createCourse(code: code.text, name: name.text, description: desc.text),
+      onSubmit: () => repo.createCourse(
+          code: code.text, name: name.text, description: desc.text),
     );
     if (saved && mounted) {
       Notify.success(context, 'Course created');
@@ -56,7 +66,10 @@ class _AdminCoursesScreenState extends State<AdminCoursesScreen> {
     final repo = context.read<AdminRepository>();
     return Scaffold(
       appBar: AppBar(title: const Text('Courses')),
-      floatingActionButton: FloatingActionButton.extended(onPressed: _create, icon: const Icon(Icons.add), label: const Text('New course')),
+      floatingActionButton: FloatingActionButton.extended(
+          onPressed: _create,
+          icon: const Icon(Icons.add),
+          label: const Text('New course')),
       body: Column(children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
@@ -86,7 +99,11 @@ class _AdminCoursesScreenState extends State<AdminCoursesScreen> {
             loader: () => repo.courses(search: _query),
             builder: (context, page, reload) {
               if (page.items.isEmpty) {
-                return const EmptyState(icon: Icons.menu_book_outlined, title: 'No courses', message: 'Create a course, then assign a lecturer and enrol students.');
+                return const EmptyState(
+                    icon: Icons.menu_book_outlined,
+                    title: 'No courses',
+                    message:
+                        'Create a course, then assign a lecturer and enrol students.');
               }
               return RefreshIndicator(
                 onRefresh: reload,
@@ -98,24 +115,46 @@ class _AdminCoursesScreenState extends State<AdminCoursesScreen> {
                     final c = page.items[i];
                     return AppCard(
                       onTap: () async {
-                        await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => AdminCourseScreen(course: c)));
+                        await Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                                builder: (_) => AdminCourseScreen(course: c)));
                         reload();
                       },
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(c.code, style: Theme.of(context).textTheme.labelLarge?.copyWith(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w700)),
-                        Text(c.name, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-                        const SizedBox(height: 4),
-                        Text(c.lecturerName == null ? 'No lecturer assigned' : 'Lecturer: ${c.lecturerName}',
-                            style: TextStyle(color: c.lecturerName == null ? AppColors.warning : null)),
-                        const SizedBox(height: 6),
-                        Row(children: [
-                          const Icon(Icons.groups_outlined, size: 16),
-                          const SizedBox(width: 4),
-                          Text('${c.studentCount} students · ${c.assignmentCount} assignments'),
-                          const Spacer(),
-
-                        ]),
-                      ]),
+                      child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(c.code,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .labelLarge
+                                    ?.copyWith(
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .primary,
+                                        fontWeight: FontWeight.w700)),
+                            Text(c.name,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleMedium
+                                    ?.copyWith(fontWeight: FontWeight.w700)),
+                            const SizedBox(height: 4),
+                            Text(
+                                c.lecturerName == null
+                                    ? 'No lecturer assigned'
+                                    : 'Lecturer: ${c.lecturerName}',
+                                style: TextStyle(
+                                    color: c.lecturerName == null
+                                        ? AppColors.warning
+                                        : null)),
+                            const SizedBox(height: 6),
+                            Row(children: [
+                              const Icon(Icons.groups_outlined, size: 16),
+                              const SizedBox(width: 4),
+                              Text(
+                                  '${c.studentCount} students · ${c.assignmentCount} assignments'),
+                              const Spacer(),
+                            ]),
+                          ]),
                     );
                   },
                 ),

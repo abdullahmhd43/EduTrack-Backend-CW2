@@ -9,7 +9,8 @@ void main() {
 
   setUp(() async {
     env = TestEnv.create();
-    await env.courses.create(env.courseFields('Mobile App Development', 'CI6330'));
+    await env.courses
+        .create(env.courseFields('Mobile App Development', 'CI6330'));
     await env.courses.create(env.courseFields('Databases', 'CI5100'));
     await env.courses.create(env.courseFields('Algorithms', 'CI4200'));
     vm = CourseViewModel(env.courses);
@@ -28,7 +29,8 @@ void main() {
 
   test('sort by name and by code', () {
     vm.setSort(CourseSort.nameAsc);
-    expect(vm.filtered.map((c) => c.name), ['Algorithms', 'Databases', 'Mobile App Development']);
+    expect(vm.filtered.map((c) => c.name),
+        ['Algorithms', 'Databases', 'Mobile App Development']);
     vm.setSort(CourseSort.codeAsc);
     expect(vm.filtered.map((c) => c.code), ['CI4200', 'CI5100', 'CI6330']);
   });

@@ -31,7 +31,8 @@ class _LecturerCoursesScreenState extends State<LecturerCoursesScreen> {
             return const EmptyState(
               icon: Icons.menu_book_outlined,
               title: 'No courses assigned',
-              message: 'An administrator creates courses and assigns them to you.',
+              message:
+                  'An administrator creates courses and assigns them to you.',
             );
           }
           return RefreshIndicator(
@@ -44,24 +45,46 @@ class _LecturerCoursesScreenState extends State<LecturerCoursesScreen> {
                 final c = courses[i];
                 return AppCard(
                   onTap: () async {
-                    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => LecturerCourseScreen(course: c)));
+                    await Navigator.of(context).push(MaterialPageRoute<void>(
+                        builder: (_) => LecturerCourseScreen(course: c)));
                     reload();
                   },
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(c.code, style: Theme.of(context).textTheme.labelLarge?.copyWith(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w700)),
-                    Text(c.name, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-                    const SizedBox(height: 6),
-                    Row(children: [
-                      Icon(Icons.groups_outlined, size: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
-                      const SizedBox(width: 4),
-                      Text('${c.studentCount} students'),
-                      const SizedBox(width: 12),
-                      Icon(Icons.assignment_outlined, size: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
-                      const SizedBox(width: 4),
-                      Text('${c.assignmentCount} assignments'),
-                      const Spacer(),
-                    ]),
-                  ]),
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(c.code,
+                            style: Theme.of(context)
+                                .textTheme
+                                .labelLarge
+                                ?.copyWith(
+                                    color:
+                                        Theme.of(context).colorScheme.primary,
+                                    fontWeight: FontWeight.w700)),
+                        Text(c.name,
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleMedium
+                                ?.copyWith(fontWeight: FontWeight.w700)),
+                        const SizedBox(height: 6),
+                        Row(children: [
+                          Icon(Icons.groups_outlined,
+                              size: 16,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurfaceVariant),
+                          const SizedBox(width: 4),
+                          Text('${c.studentCount} students'),
+                          const SizedBox(width: 12),
+                          Icon(Icons.assignment_outlined,
+                              size: 16,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurfaceVariant),
+                          const SizedBox(width: 4),
+                          Text('${c.assignmentCount} assignments'),
+                          const Spacer(),
+                        ]),
+                      ]),
                 );
               },
             ),

@@ -27,7 +27,8 @@ class _SubmissionsScreenState extends State<SubmissionsScreen> {
   Future<void> _grade(CampusSubmission s) async {
     final repo = context.read<LecturerRepository>();
     final max = widget.assignment.maxMarks;
-    final marks = TextEditingController(text: s.marks == null ? '' : '${s.marks}');
+    final marks =
+        TextEditingController(text: s.marks == null ? '' : '${s.marks}');
     final feedback = TextEditingController(text: s.feedback);
     final saved = await showFormDialog(
       context,
@@ -37,7 +38,12 @@ class _SubmissionsScreenState extends State<SubmissionsScreen> {
         Container(
           width: double.infinity,
           padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(color: Theme.of(context).colorScheme.surfaceContainerHighest.withAlpha(100), borderRadius: BorderRadius.circular(12)),
+          decoration: BoxDecoration(
+              color: Theme.of(context)
+                  .colorScheme
+                  .surfaceContainerHighest
+                  .withAlpha(100),
+              borderRadius: BorderRadius.circular(12)),
           child: Text(s.text),
         ),
         AppTextField(
@@ -48,12 +54,16 @@ class _SubmissionsScreenState extends State<SubmissionsScreen> {
           validator: (v) {
             final n = num.tryParse((v ?? '').trim());
             if (n == null) return 'Enter the marks';
-            return (n < 0 || n > max) ? 'Marks must be between 0 and $max' : null;
+            return (n < 0 || n > max)
+                ? 'Marks must be between 0 and $max'
+                : null;
           },
         ),
-        AppTextField(controller: feedback, label: 'Feedback (optional)', maxLines: 3),
+        AppTextField(
+            controller: feedback, label: 'Feedback (optional)', maxLines: 3),
       ],
-      onSubmit: () => repo.grade(s.id, marks: num.parse(marks.text.trim()), feedback: feedback.text),
+      onSubmit: () => repo.grade(s.id,
+          marks: num.parse(marks.text.trim()), feedback: feedback.text),
     );
     if (saved && mounted) {
       Notify.success(context, 'Grade saved');
@@ -72,7 +82,10 @@ class _SubmissionsScreenState extends State<SubmissionsScreen> {
         loader: () => repo.submissions(a.id),
         builder: (context, items, reload) {
           if (items.isEmpty) {
-            return const EmptyState(icon: Icons.inbox_outlined, title: 'No submissions yet', message: 'Student work will appear here once it is submitted.');
+            return const EmptyState(
+                icon: Icons.inbox_outlined,
+                title: 'No submissions yet',
+                message: 'Student work will appear here once it is submitted.');
           }
           return RefreshIndicator(
             onRefresh: reload,
@@ -84,18 +97,38 @@ class _SubmissionsScreenState extends State<SubmissionsScreen> {
                 final s = items[i];
                 return AppCard(
                   onTap: () => _grade(s),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Row(children: [
-                      Expanded(child: Text(s.studentName, style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700))),
-                      s.graded
-                          ? StatusChip(label: '${s.marks}/${a.maxMarks}', color: AppColors.success, icon: Icons.check_circle_outline)
-                          : const StatusChip(label: 'To grade', color: AppColors.warning, icon: Icons.rate_review),
-                    ]),
-                    Text('${s.studentEmail} · ${Fmt.dateTime(s.updatedAt)}', style: Theme.of(context).textTheme.bodySmall),
-                    const SizedBox(height: 6),
-                    Text(s.text, maxLines: 3, overflow: TextOverflow.ellipsis),
-                    if (s.feedback.isNotEmpty) ...[const SizedBox(height: 6), Text('Feedback: ${s.feedback}', style: const TextStyle(fontStyle: FontStyle.italic))],
-                  ]),
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(children: [
+                          Expanded(
+                              child: Text(s.studentName,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .titleSmall
+                                      ?.copyWith(fontWeight: FontWeight.w700))),
+                          s.graded
+                              ? StatusChip(
+                                  label: '${s.marks}/${a.maxMarks}',
+                                  color: AppColors.success,
+                                  icon: Icons.check_circle_outline)
+                              : const StatusChip(
+                                  label: 'To grade',
+                                  color: AppColors.warning,
+                                  icon: Icons.rate_review),
+                        ]),
+                        Text('${s.studentEmail} · ${Fmt.dateTime(s.updatedAt)}',
+                            style: Theme.of(context).textTheme.bodySmall),
+                        const SizedBox(height: 6),
+                        Text(s.text,
+                            maxLines: 3, overflow: TextOverflow.ellipsis),
+                        if (s.feedback.isNotEmpty) ...[
+                          const SizedBox(height: 6),
+                          Text('Feedback: ${s.feedback}',
+                              style:
+                                  const TextStyle(fontStyle: FontStyle.italic))
+                        ],
+                      ]),
                 );
               },
             ),

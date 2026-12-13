@@ -13,14 +13,18 @@ class Fmt {
   static String pretty(DateTime d) => _pretty.format(d.toLocal());
   static String shortDate(DateTime d) => _short.format(d.toLocal());
   static String month(DateTime d) => _month.format(d);
-  static String dateTime(DateTime d) => '${_pretty.format(d.toLocal())}, ${DateFormat('HH:mm').format(d.toLocal())}';
-  static String time(int hour, int minute) => '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
+  static String dateTime(DateTime d) =>
+      '${_pretty.format(d.toLocal())}, ${DateFormat('HH:mm').format(d.toLocal())}';
+  static String time(int hour, int minute) =>
+      '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
 
   static DateTime dayOnly(DateTime d) => DateTime(d.year, d.month, d.day);
-  static bool sameDay(DateTime a, DateTime b) => a.year == b.year && a.month == b.month && a.day == b.day;
+  static bool sameDay(DateTime a, DateTime b) =>
+      a.year == b.year && a.month == b.month && a.day == b.day;
 
   /// Monday of the week containing [d].
-  static DateTime startOfWeek(DateTime d) => dayOnly(d).subtract(Duration(days: d.weekday - 1));
+  static DateTime startOfWeek(DateTime d) =>
+      dayOnly(d).subtract(Duration(days: d.weekday - 1));
 
   /// Minutes between two "HH:mm" strings (0 if invalid or negative).
   static int minutesBetween(String start, String end) {

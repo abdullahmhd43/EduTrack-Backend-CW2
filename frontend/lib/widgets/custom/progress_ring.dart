@@ -10,7 +10,13 @@ class ProgressRing extends StatelessWidget {
   final Color? color;
   final Widget? center;
 
-  const ProgressRing({super.key, required this.value, this.size = 96, this.strokeWidth = 10, this.color, this.center});
+  const ProgressRing(
+      {super.key,
+      required this.value,
+      this.size = 96,
+      this.strokeWidth = 10,
+      this.color,
+      this.center});
 
   @override
   Widget build(BuildContext context) {
@@ -34,22 +40,31 @@ class ProgressRing extends StatelessWidget {
 class _RingPainter extends CustomPainter {
   final double value, strokeWidth;
   final Color trackColor, color;
-  _RingPainter({required this.value, required this.strokeWidth, required this.trackColor, required this.color});
+  _RingPainter(
+      {required this.value,
+      required this.strokeWidth,
+      required this.trackColor,
+      required this.color});
 
   @override
   void paint(Canvas canvas, Size size) {
-    final rect = Offset(strokeWidth / 2, strokeWidth / 2) & Size(size.width - strokeWidth, size.height - strokeWidth);
+    final rect = Offset(strokeWidth / 2, strokeWidth / 2) &
+        Size(size.width - strokeWidth, size.height - strokeWidth);
     final base = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth
       ..strokeCap = StrokeCap.round;
     canvas.drawArc(rect, 0, 2 * math.pi, false, base..color = trackColor);
     if (value > 0) {
-      canvas.drawArc(rect, -math.pi / 2, 2 * math.pi * value, false, base..color = color);
+      canvas.drawArc(
+          rect, -math.pi / 2, 2 * math.pi * value, false, base..color = color);
     }
   }
 
   @override
   bool shouldRepaint(covariant _RingPainter old) =>
-      old.value != value || old.color != color || old.trackColor != trackColor || old.strokeWidth != strokeWidth;
+      old.value != value ||
+      old.color != color ||
+      old.trackColor != trackColor ||
+      old.strokeWidth != strokeWidth;
 }

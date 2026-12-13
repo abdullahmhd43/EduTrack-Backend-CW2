@@ -7,7 +7,8 @@ UserRole roleFromString(String? v) {
     case 'admin':
       return UserRole.admin;
     default:
-      return UserRole.student; // accounts cached before roles existed are students
+      return UserRole
+          .student; // accounts cached before roles existed are students
   }
 }
 
@@ -52,8 +53,14 @@ class User {
         role: roleFromString(j['role']?.toString()),
       );
 
-  Map<String, dynamic> toJson() =>
-      {'id': id, 'name': name, 'email': email, 'studentId': studentId, 'program': program, 'role': role.name};
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'email': email,
+        'studentId': studentId,
+        'program': program,
+        'role': role.name
+      };
 
   User copyWith({String? name, String? studentId, String? program}) => User(
       id: id,

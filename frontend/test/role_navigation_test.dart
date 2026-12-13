@@ -22,8 +22,13 @@ void main() {
   Future<void> pumpGate(WidgetTester tester, {required UserRole? role}) async {
     FlutterSecureStorage.setMockInitialValues({});
     final storage = SecureStorageService();
-    final api = ScriptedApi()..online = false; // every request fails with a network error: screens show their error state
-    final auth = AuthViewModel(repo: AuthRepository(api, storage), storage: storage, apiConfig: ApiConfig('http://stub/api'));
+    final api = ScriptedApi()
+      ..online =
+          false; // every request fails with a network error: screens show their error state
+    final auth = AuthViewModel(
+        repo: AuthRepository(api, storage),
+        storage: storage,
+        apiConfig: ApiConfig('http://stub/api'));
     if (role != null) {
       auth.user = User.fromJson(userJson(role: role.name));
       auth.status = AuthStatus.authenticated;
@@ -50,7 +55,9 @@ void main() {
     expect(find.text('Welcome back'), findsOneWidget);
   });
 
-  testWidgets('admin -> admin panel with Users and Courses tabs, no lecturer/student menus', (tester) async {
+  testWidgets(
+      'admin -> admin panel with Users and Courses tabs, no lecturer/student menus',
+      (tester) async {
     await pumpGate(tester, role: UserRole.admin);
     expect(find.text('Users'), findsWidgets);
     expect(find.text('Courses'), findsWidgets);
@@ -59,7 +66,8 @@ void main() {
     expect(find.text('Lecturer dashboard'), findsNothing);
   });
 
-  testWidgets('lecturer -> lecturer panel, no admin or student menus', (tester) async {
+  testWidgets('lecturer -> lecturer panel, no admin or student menus',
+      (tester) async {
     await pumpGate(tester, role: UserRole.lecturer);
     expect(find.text('Lecturer dashboard'), findsOneWidget);
     expect(find.text('Account'), findsOneWidget);

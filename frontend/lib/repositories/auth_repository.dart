@@ -12,15 +12,29 @@ class AuthRepository {
   Future<String?> readToken() => storage.readToken();
   Future<User?> cachedUser() => storage.readUser();
 
-  Future<User> register({required String name, required String email, required String password, String studentId = '', String program = ''}) async {
-    final res = await api.post('/auth/register',
-        {'name': name.trim(), 'email': email.trim(), 'password': password, 'studentId': studentId.trim(), 'program': program.trim()},
+  Future<User> register(
+      {required String name,
+      required String email,
+      required String password,
+      String studentId = '',
+      String program = ''}) async {
+    final res = await api.post(
+        '/auth/register',
+        {
+          'name': name.trim(),
+          'email': email.trim(),
+          'password': password,
+          'studentId': studentId.trim(),
+          'program': program.trim()
+        },
         auth: false);
     return _store(res);
   }
 
   Future<User> login(String email, String password) async {
-    final res = await api.post('/auth/login', {'email': email.trim(), 'password': password}, auth: false);
+    final res = await api.post(
+        '/auth/login', {'email': email.trim(), 'password': password},
+        auth: false);
     return _store(res);
   }
 
@@ -31,8 +45,15 @@ class AuthRepository {
     return u;
   }
 
-  Future<User> updateProfile({required String name, required String studentId, required String program}) async {
-    final res = await api.put('/users/profile', {'name': name.trim(), 'studentId': studentId.trim(), 'program': program.trim()});
+  Future<User> updateProfile(
+      {required String name,
+      required String studentId,
+      required String program}) async {
+    final res = await api.put('/users/profile', {
+      'name': name.trim(),
+      'studentId': studentId.trim(),
+      'program': program.trim()
+    });
     final u = User.fromJson(res['data'] as Map<String, dynamic>);
     await storage.saveUser(u);
     return u;
@@ -43,7 +64,8 @@ class AuthRepository {
   Future<User> _store(Map<String, dynamic> res) async {
     final data = res['data'] as Map<String, dynamic>;
     final token = data['token'] as String?;
-    if (token == null) throw StateError('Invalid server response: missing token');
+    if (token == null)
+      throw StateError('Invalid server response: missing token');
     final user = User.fromJson(data['user'] as Map<String, dynamic>);
     await storage.saveToken(token);
     await storage.saveUser(user);

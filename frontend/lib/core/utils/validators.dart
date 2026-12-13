@@ -6,7 +6,9 @@ class Validators {
       (v == null || v.trim().isEmpty) ? '$field is required' : null;
 
   static String? maxLen(String? v, int max, [String field = 'This field']) =>
-      (v != null && v.trim().length > max) ? '$field must be at most $max characters' : null;
+      (v != null && v.trim().length > max)
+          ? '$field must be at most $max characters'
+          : null;
 
   static String? email(String? v) {
     if (v == null || v.trim().isEmpty) return 'Email is required';
@@ -34,7 +36,9 @@ class Validators {
   }
 
   /// Returns an error if end is not after start ("HH:mm" strings compare lexicographically).
-  static String? timeOrder(String start, String end) => end.compareTo(start) > 0 ? null : 'End time must be after start time';
+  static String? timeOrder(String start, String end) =>
+      end.compareTo(start) > 0 ? null : 'End time must be after start time';
 
-  static String? dateOrder(DateTime start, DateTime end) => end.isBefore(start) ? 'End date must not be before start date' : null;
+  static String? dateOrder(DateTime start, DateTime end) =>
+      end.isBefore(start) ? 'End date must not be before start date' : null;
 }

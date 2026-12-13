@@ -52,9 +52,23 @@ class _StudentClassScreenState extends State<StudentClassScreen> {
 
   Widget _status(CampusAssignment a) {
     final s = a.submission;
-    if (s == null) return a.overdue ? const StatusChip(label: 'Overdue', color: AppColors.danger, icon: Icons.warning_amber_rounded) : const StatusChip(label: 'Not submitted', color: Colors.blueGrey, icon: Icons.radio_button_unchecked);
-    if (s.graded) return StatusChip(label: '${s.marks}/${a.maxMarks}', color: AppColors.success, icon: Icons.check_circle_outline);
-    return const StatusChip(label: 'Submitted', color: AppColors.info, icon: Icons.upload_file);
+    if (s == null)
+      return a.overdue
+          ? const StatusChip(
+              label: 'Overdue',
+              color: AppColors.danger,
+              icon: Icons.warning_amber_rounded)
+          : const StatusChip(
+              label: 'Not submitted',
+              color: Colors.blueGrey,
+              icon: Icons.radio_button_unchecked);
+    if (s.graded)
+      return StatusChip(
+          label: '${s.marks}/${a.maxMarks}',
+          color: AppColors.success,
+          icon: Icons.check_circle_outline);
+    return const StatusChip(
+        label: 'Submitted', color: AppColors.info, icon: Icons.upload_file);
   }
 
   @override
@@ -71,40 +85,67 @@ class _StudentClassScreenState extends State<StudentClassScreen> {
           return RefreshIndicator(
             onRefresh: reload,
             child: ListView(padding: const EdgeInsets.all(16), children: [
-              Text(widget.course.name, style: t.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+              Text(widget.course.name,
+                  style: t.textTheme.titleLarge
+                      ?.copyWith(fontWeight: FontWeight.w800)),
               const SizedBox(height: 12),
               if (result.fromCache) OfflineNotice(savedAt: result.savedAt),
               if (items.isEmpty)
-                const SizedBox(height: 240, child: EmptyState(icon: Icons.assignment_outlined, title: 'No assignments yet', message: 'Your lecturer has not published any assignments.'))
+                const SizedBox(
+                    height: 240,
+                    child: EmptyState(
+                        icon: Icons.assignment_outlined,
+                        title: 'No assignments yet',
+                        message:
+                            'Your lecturer has not published any assignments.'))
               else
                 for (final a in items)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 10),
                     child: AppCard(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Row(children: [
-                          Expanded(child: Text(a.title, style: t.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700))),
-                          _status(a),
-                        ]),
-                        Text('Due ${Fmt.dateTime(a.dueDate)} · ${a.maxMarks} marks', style: t.textTheme.bodySmall),
-                        if (a.description.isNotEmpty) ...[const SizedBox(height: 6), Text(a.description)],
-                        if (a.submission != null && a.submission!.feedback.isNotEmpty) ...[
-                          const SizedBox(height: 8),
-                          Text('Feedback: ${a.submission!.feedback}', style: const TextStyle(fontStyle: FontStyle.italic)),
-                        ],
-                        if (a.submission == null || !a.submission!.graded) ...[
-                          const SizedBox(height: 10),
-                          Align(
-                            alignment: Alignment.centerRight,
-                            child: FilledButton.tonalIcon(
-                              style: FilledButton.styleFrom(minimumSize: const Size(0, 40)),
-                              onPressed: result.fromCache ? null : () => _submit(a),
-                              icon: const Icon(Icons.upload_file),
-                              label: Text(a.submission == null ? 'Submit' : 'Edit submission'),
-                            ),
-                          ),
-                        ],
-                      ]),
+                      child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(children: [
+                              Expanded(
+                                  child: Text(a.title,
+                                      style: t.textTheme.titleMedium?.copyWith(
+                                          fontWeight: FontWeight.w700))),
+                              _status(a),
+                            ]),
+                            Text(
+                                'Due ${Fmt.dateTime(a.dueDate)} · ${a.maxMarks} marks',
+                                style: t.textTheme.bodySmall),
+                            if (a.description.isNotEmpty) ...[
+                              const SizedBox(height: 6),
+                              Text(a.description)
+                            ],
+                            if (a.submission != null &&
+                                a.submission!.feedback.isNotEmpty) ...[
+                              const SizedBox(height: 8),
+                              Text('Feedback: ${a.submission!.feedback}',
+                                  style: const TextStyle(
+                                      fontStyle: FontStyle.italic)),
+                            ],
+                            if (a.submission == null ||
+                                !a.submission!.graded) ...[
+                              const SizedBox(height: 10),
+                              Align(
+                                alignment: Alignment.centerRight,
+                                child: FilledButton.tonalIcon(
+                                  style: FilledButton.styleFrom(
+                                      minimumSize: const Size(0, 40)),
+                                  onPressed: result.fromCache
+                                      ? null
+                                      : () => _submit(a),
+                                  icon: const Icon(Icons.upload_file),
+                                  label: Text(a.submission == null
+                                      ? 'Submit'
+                                      : 'Edit submission'),
+                                ),
+                              ),
+                            ],
+                          ]),
                     ),
                   ),
             ]),

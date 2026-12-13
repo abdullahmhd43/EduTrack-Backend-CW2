@@ -23,8 +23,10 @@ void main() {
       expect(Validators.timeOrder('10:00', '09:00'), isNotNull);
       expect(Validators.timeOrder('10:00', '10:00'), isNotNull);
       expect(Validators.timeOrder('09:00', '10:30'), isNull);
-      expect(Validators.dateOrder(DateTime(2026, 5, 1), DateTime(2026, 1, 1)), isNotNull);
-      expect(Validators.dateOrder(DateTime(2026, 1, 1), DateTime(2026, 1, 1)), isNull);
+      expect(Validators.dateOrder(DateTime(2026, 5, 1), DateTime(2026, 1, 1)),
+          isNotNull);
+      expect(Validators.dateOrder(DateTime(2026, 1, 1), DateTime(2026, 1, 1)),
+          isNull);
     });
     test('required / maxLen', () {
       expect(Validators.required('  ', 'Title'), 'Title is required');

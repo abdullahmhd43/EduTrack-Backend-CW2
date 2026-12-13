@@ -26,7 +26,8 @@ class MonthCalendar extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final first = DateTime(focusedMonth.year, focusedMonth.month, 1);
     final lead = first.weekday - 1;
-    final daysInMonth = DateUtils.getDaysInMonth(focusedMonth.year, focusedMonth.month);
+    final daysInMonth =
+        DateUtils.getDaysInMonth(focusedMonth.year, focusedMonth.month);
     final rows = ((lead + daysInMonth) / 7).ceil();
     final today = Fmt.dayOnly(DateTime.now());
 
@@ -50,24 +51,30 @@ class MonthCalendar extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: selected ? scheme.primary : null,
-                border: (isToday && !selected) ? Border.all(color: scheme.primary, width: 1.5) : null,
+                border: (isToday && !selected)
+                    ? Border.all(color: scheme.primary, width: 1.5)
+                    : null,
               ),
               child: Text('$dayNum',
                   style: TextStyle(
-                    fontWeight: (selected || isToday) ? FontWeight.w700 : FontWeight.w500,
+                    fontWeight: (selected || isToday)
+                        ? FontWeight.w700
+                        : FontWeight.w500,
                     color: selected ? scheme.onPrimary : scheme.onSurface,
                   )),
             ),
             const SizedBox(height: 2),
             SizedBox(
               height: 5,
-              child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              child:
+                  Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 for (var i = 0; i < count.clamp(0, 3); i++)
                   Container(
                     width: 5,
                     height: 5,
                     margin: const EdgeInsets.symmetric(horizontal: 1),
-                    decoration: BoxDecoration(color: scheme.tertiary, shape: BoxShape.circle),
+                    decoration: BoxDecoration(
+                        color: scheme.tertiary, shape: BoxShape.circle),
                   ),
               ]),
             ),
@@ -78,24 +85,40 @@ class MonthCalendar extends StatelessWidget {
 
     return Column(children: [
       Row(children: [
-        IconButton(tooltip: 'Previous month', icon: const Icon(Icons.chevron_left), onPressed: () => onMonthChanged(-1)),
+        IconButton(
+            tooltip: 'Previous month',
+            icon: const Icon(Icons.chevron_left),
+            onPressed: () => onMonthChanged(-1)),
         Expanded(
           child: Text(Fmt.month(focusedMonth),
-              textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+              textAlign: TextAlign.center,
+              style: Theme.of(context)
+                  .textTheme
+                  .titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w700)),
         ),
-        IconButton(tooltip: 'Next month', icon: const Icon(Icons.chevron_right), onPressed: () => onMonthChanged(1)),
+        IconButton(
+            tooltip: 'Next month',
+            icon: const Icon(Icons.chevron_right),
+            onPressed: () => onMonthChanged(1)),
       ]),
       Row(children: [
         for (final d in _weekdays)
           Expanded(
             child: Center(
-              child: Text(d, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant)),
+              child: Text(d,
+                  style: Theme.of(context)
+                      .textTheme
+                      .labelSmall
+                      ?.copyWith(color: scheme.onSurfaceVariant)),
             ),
           ),
       ]),
       const SizedBox(height: 4),
       for (var r = 0; r < rows; r++)
-        Row(children: [for (var c = 0; c < 7; c++) Expanded(child: cell(r * 7 + c))]),
+        Row(children: [
+          for (var c = 0; c < 7; c++) Expanded(child: cell(r * 7 + c))
+        ]),
     ]);
   }
 }

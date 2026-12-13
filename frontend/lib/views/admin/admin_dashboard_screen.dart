@@ -19,8 +19,11 @@ class AdminDashboardScreen extends StatelessWidget {
       body: AsyncView<Map<String, dynamic>>(
         loader: repo.overview,
         builder: (context, d, reload) {
-          final users = (d['users'] as Map?)?.cast<String, dynamic>() ?? const <String, dynamic>{};
-          final activity = ((d['recentActivity'] as List?) ?? const []).whereType<Map>().toList();
+          final users = (d['users'] as Map?)?.cast<String, dynamic>() ??
+              const <String, dynamic>{};
+          final activity = ((d['recentActivity'] as List?) ?? const [])
+              .whereType<Map>()
+              .toList();
           return RefreshIndicator(
             onRefresh: reload,
             child: ListView(padding: const EdgeInsets.all(16), children: [
@@ -32,10 +35,26 @@ class AdminDashboardScreen extends StatelessWidget {
                 crossAxisSpacing: 12,
                 childAspectRatio: 1.25,
                 children: [
-                  StatCard(icon: Icons.school, label: 'Students', value: '${users['students'] ?? 0}', color: AppColors.info),
-                  StatCard(icon: Icons.co_present, label: 'Lecturers', value: '${users['lecturers'] ?? 0}', color: AppColors.success),
-                  StatCard(icon: Icons.menu_book, label: 'Courses', value: '${d['courses'] ?? 0}', color: AppColors.warning),
-                  StatCard(icon: Icons.assignment, label: 'Assignments', value: '${d['assignments'] ?? 0}', color: AppColors.danger),
+                  StatCard(
+                      icon: Icons.school,
+                      label: 'Students',
+                      value: '${users['students'] ?? 0}',
+                      color: AppColors.info),
+                  StatCard(
+                      icon: Icons.co_present,
+                      label: 'Lecturers',
+                      value: '${users['lecturers'] ?? 0}',
+                      color: AppColors.success),
+                  StatCard(
+                      icon: Icons.menu_book,
+                      label: 'Courses',
+                      value: '${d['courses'] ?? 0}',
+                      color: AppColors.warning),
+                  StatCard(
+                      icon: Icons.assignment,
+                      label: 'Assignments',
+                      value: '${d['assignments'] ?? 0}',
+                      color: AppColors.danger),
                 ],
               ),
               const SectionHeader('System overview'),
@@ -50,18 +69,23 @@ class AdminDashboardScreen extends StatelessWidget {
               ),
               const SectionHeader('Recent activity'),
               if (activity.isEmpty)
-                const AppCard(child: Text('No administrative activity recorded yet.'))
+                const AppCard(
+                    child: Text('No administrative activity recorded yet.'))
               else
                 for (final a in activity)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
                     child: AppCard(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 4),
                       child: ListTile(
                         contentPadding: EdgeInsets.zero,
                         leading: const Icon(Icons.history),
                         title: Text('${a['action']}'),
-                        subtitle: Text('${a['actorName']} · ${a['details'] ?? ''}', maxLines: 2, overflow: TextOverflow.ellipsis),
+                        subtitle: Text(
+                            '${a['actorName']} · ${a['details'] ?? ''}',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis),
                       ),
                     ),
                   ),
@@ -74,6 +98,9 @@ class AdminDashboardScreen extends StatelessWidget {
 
   Widget _row(String label, String value) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Row(children: [Expanded(child: Text(label)), Text(value, style: const TextStyle(fontWeight: FontWeight.w700))]),
+        child: Row(children: [
+          Expanded(child: Text(label)),
+          Text(value, style: const TextStyle(fontWeight: FontWeight.w700))
+        ]),
       );
 }

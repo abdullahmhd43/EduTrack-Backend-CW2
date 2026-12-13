@@ -14,13 +14,16 @@ class OfflineNotice extends StatelessWidget {
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: s.secondaryContainer, borderRadius: BorderRadius.circular(12)),
+      decoration: BoxDecoration(
+          color: s.secondaryContainer, borderRadius: BorderRadius.circular(12)),
       child: Row(children: [
         Icon(Icons.cloud_off, size: 18, color: s.onSecondaryContainer),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
-            savedAt == null ? 'Offline: showing saved data.' : 'Offline: showing data saved ${Fmt.dateTime(savedAt!)}. Submitting work needs a connection.',
+            savedAt == null
+                ? 'Offline: showing saved data.'
+                : 'Offline: showing data saved ${Fmt.dateTime(savedAt!)}. Submitting work needs a connection.',
             style: TextStyle(color: s.onSecondaryContainer),
           ),
         ),

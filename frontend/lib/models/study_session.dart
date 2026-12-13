@@ -64,7 +64,13 @@ class StudySession extends SyncModel {
 
   @override
   Map<String, Object?> toFields() => fields(
-      courseId: courseId, topic: topic, description: description, date: date, startTime: startTime, endTime: endTime, completed: completed);
+      courseId: courseId,
+      topic: topic,
+      description: description,
+      date: date,
+      startTime: startTime,
+      endTime: endTime,
+      completed: completed);
 
   DateTime get day => Fmt.parseYmd(date);
   int get minutes => Fmt.minutesBetween(startTime, endTime);

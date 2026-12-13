@@ -21,7 +21,12 @@ class AssignmentDetailScreen extends StatelessWidget {
     final vm = context.watch<AssignmentViewModel>();
     final a = vm.byId(assignmentId);
     if (a == null) {
-      return Scaffold(appBar: AppBar(), body: const EmptyState(icon: Icons.search_off, title: 'Assignment not found', message: 'It may have been deleted.'));
+      return Scaffold(
+          appBar: AppBar(),
+          body: const EmptyState(
+              icon: Icons.search_off,
+              title: 'Assignment not found',
+              message: 'It may have been deleted.'));
     }
     final course = context.watch<CourseViewModel>().byId(a.courseId);
     final t = Theme.of(context);
@@ -31,12 +36,21 @@ class AssignmentDetailScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Assignment'),
         actions: [
-          IconButton(tooltip: 'Edit', icon: const Icon(Icons.edit_outlined), onPressed: () => Navigator.of(context).pushNamed(AppRoutes.assignmentForm, arguments: AssignmentFormArgs(assignment: a))),
+          IconButton(
+              tooltip: 'Edit',
+              icon: const Icon(Icons.edit_outlined),
+              onPressed: () => Navigator.of(context).pushNamed(
+                  AppRoutes.assignmentForm,
+                  arguments: AssignmentFormArgs(assignment: a))),
           IconButton(
             tooltip: 'Delete',
             icon: const Icon(Icons.delete_outline),
             onPressed: () async {
-              final ok = await confirmDialog(context, title: 'Delete assignment?', message: '"${a.title}" will be removed.', confirmLabel: 'Delete', destructive: true);
+              final ok = await confirmDialog(context,
+                  title: 'Delete assignment?',
+                  message: '"${a.title}" will be removed.',
+                  confirmLabel: 'Delete',
+                  destructive: true);
               if (!ok || !context.mounted) return;
               final err = await vm.delete(a.localId);
               if (!context.mounted) return;
@@ -52,18 +66,30 @@ class AssignmentDetailScreen extends StatelessWidget {
       ),
       body: ListView(padding: const EdgeInsets.all(16), children: [
         AppCard(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              Expanded(child: Text(a.title, style: t.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800))),
+              Expanded(
+                  child: Text(a.title,
+                      style: t.textTheme.titleLarge
+                          ?.copyWith(fontWeight: FontWeight.w800))),
               SyncBadge(a.syncStatus),
             ]),
             const SizedBox(height: 10),
-            Wrap(spacing: 8, children: [StatusChip.assignment(status), StatusChip.priority(a.priority)]),
+            Wrap(spacing: 8, children: [
+              StatusChip.assignment(status),
+              StatusChip.priority(a.priority)
+            ]),
             const Divider(height: 28),
-            _Line(Icons.menu_book_outlined, 'Course', course == null ? 'Unknown' : '${course.code} · ${course.name}'),
+            _Line(Icons.menu_book_outlined, 'Course',
+                course == null ? 'Unknown' : '${course.code} · ${course.name}'),
             _Line(Icons.event_outlined, 'Due', Fmt.dateTime(a.dueDate)),
-            _Line(Icons.hourglass_bottom, 'Time left', a.isCompleted ? 'Completed' : Fmt.relativeDue(a.dueDate)),
-            if (a.description.isNotEmpty) ...[const Divider(height: 28), Text(a.description)],
+            _Line(Icons.hourglass_bottom, 'Time left',
+                a.isCompleted ? 'Completed' : Fmt.relativeDue(a.dueDate)),
+            if (a.description.isNotEmpty) ...[
+              const Divider(height: 28),
+              Text(a.description)
+            ],
           ]),
         ),
         const SizedBox(height: 16),
@@ -71,9 +97,12 @@ class AssignmentDetailScreen extends StatelessWidget {
         const SizedBox(height: 8),
         SegmentedButton<AssignmentStatus>(
           segments: const [
-            ButtonSegment(value: AssignmentStatus.notStarted, label: Text('Not started')),
-            ButtonSegment(value: AssignmentStatus.inProgress, label: Text('In progress')),
-            ButtonSegment(value: AssignmentStatus.completed, label: Text('Done')),
+            ButtonSegment(
+                value: AssignmentStatus.notStarted, label: Text('Not started')),
+            ButtonSegment(
+                value: AssignmentStatus.inProgress, label: Text('In progress')),
+            ButtonSegment(
+                value: AssignmentStatus.completed, label: Text('Done')),
           ],
           selected: {a.storedStatus},
           onSelectionChanged: (s) async {
@@ -103,8 +132,12 @@ class _Line extends StatelessWidget {
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Icon(icon, size: 18, color: Theme.of(context).colorScheme.primary),
           const SizedBox(width: 10),
-          SizedBox(width: 72, child: Text(label, style: Theme.of(context).textTheme.bodySmall)),
-          Expanded(child: Text(value, style: const TextStyle(fontWeight: FontWeight.w600))),
+          SizedBox(
+              width: 72,
+              child: Text(label, style: Theme.of(context).textTheme.bodySmall)),
+          Expanded(
+              child: Text(value,
+                  style: const TextStyle(fontWeight: FontWeight.w600))),
         ]),
       );
 }

@@ -12,7 +12,8 @@ import '../../widgets/custom/progress_widgets.dart';
 class StudentPerformanceScreen extends StatelessWidget {
   final CampusCourse course;
   final RosterEntry student;
-  const StudentPerformanceScreen({super.key, required this.course, required this.student});
+  const StudentPerformanceScreen(
+      {super.key, required this.course, required this.student});
 
   @override
   Widget build(BuildContext context) {
@@ -25,18 +26,26 @@ class StudentPerformanceScreen extends StatelessWidget {
           onRefresh: reload,
           child: ListView(padding: const EdgeInsets.all(16), children: [
             AppCard(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('${p.courseCode} · ${p.courseName}', style: Theme.of(context).textTheme.labelLarge),
-                Text(p.student.email),
-                if (p.student.studentId.isNotEmpty) Text('Student ID: ${p.student.studentId}'),
-                if (p.student.program.isNotEmpty) Text(p.student.program),
-                const SizedBox(height: 12),
-                ProgressStats(p.summary),
-              ]),
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('${p.courseCode} · ${p.courseName}',
+                        style: Theme.of(context).textTheme.labelLarge),
+                    Text(p.student.email),
+                    if (p.student.studentId.isNotEmpty)
+                      Text('Student ID: ${p.student.studentId}'),
+                    if (p.student.program.isNotEmpty) Text(p.student.program),
+                    const SizedBox(height: 12),
+                    ProgressStats(p.summary),
+                  ]),
             ),
             const SectionHeader('Assignments'),
-            if (p.summary.items.isEmpty) const AppCard(child: Text('No assignments in this course yet.')),
-            for (final i in p.summary.items) Padding(padding: const EdgeInsets.only(bottom: 8), child: ProgressItemTile(i)),
+            if (p.summary.items.isEmpty)
+              const AppCard(child: Text('No assignments in this course yet.')),
+            for (final i in p.summary.items)
+              Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: ProgressItemTile(i)),
           ]),
         ),
       ),

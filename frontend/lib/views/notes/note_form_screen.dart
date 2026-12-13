@@ -38,8 +38,11 @@ class _NoteFormScreenState extends State<NoteFormScreen> {
     if (!_form.currentState!.validate()) return;
     setState(() => _saving = true);
     final vm = context.read<NoteViewModel>();
-    final fields = Note.fields(courseId: _courseId, title: _title.text, content: _content.text);
-    final err = _editing ? await vm.update(widget.note!.localId, fields) : await vm.create(fields);
+    final fields = Note.fields(
+        courseId: _courseId, title: _title.text, content: _content.text);
+    final err = _editing
+        ? await vm.update(widget.note!.localId, fields)
+        : await vm.create(fields);
     if (!mounted) return;
     setState(() => _saving = false);
     if (err != null) {
@@ -51,9 +54,14 @@ class _NoteFormScreenState extends State<NoteFormScreen> {
   }
 
   Future<void> _delete() async {
-    final ok = await confirmDialog(context, title: 'Delete note?', message: '"${widget.note!.title}" will be removed.', confirmLabel: 'Delete', destructive: true);
+    final ok = await confirmDialog(context,
+        title: 'Delete note?',
+        message: '"${widget.note!.title}" will be removed.',
+        confirmLabel: 'Delete',
+        destructive: true);
     if (!ok || !mounted) return;
-    final err = await context.read<NoteViewModel>().delete(widget.note!.localId);
+    final err =
+        await context.read<NoteViewModel>().delete(widget.note!.localId);
     if (!mounted) return;
     if (err != null) {
       Notify.error(context, err);
@@ -69,14 +77,26 @@ class _NoteFormScreenState extends State<NoteFormScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(_editing ? 'Edit note' : 'New note'),
-        actions: [if (_editing) IconButton(tooltip: 'Delete', icon: const Icon(Icons.delete_outline), onPressed: _delete)],
+        actions: [
+          if (_editing)
+            IconButton(
+                tooltip: 'Delete',
+                icon: const Icon(Icons.delete_outline),
+                onPressed: _delete)
+        ],
       ),
       body: SafeArea(
         child: Form(
           key: _form,
           child: ListView(padding: const EdgeInsets.all(20), children: [
-            AppTextField(controller: _title, label: 'Title', icon: Icons.title, textInputAction: TextInputAction.next,
-                validator: (v) => Validators.required(v, 'Title') ?? Validators.maxLen(v, 150, 'Title')),
+            AppTextField(
+                controller: _title,
+                label: 'Title',
+                icon: Icons.title,
+                textInputAction: TextInputAction.next,
+                validator: (v) =>
+                    Validators.required(v, 'Title') ??
+                    Validators.maxLen(v, 150, 'Title')),
             const SizedBox(height: 14),
             SelectField<String>(
               label: 'Course (optional)',
@@ -84,20 +104,35 @@ class _NoteFormScreenState extends State<NoteFormScreen> {
               value: _courseId,
               allowClear: true,
               placeholder: 'No course',
-              items: [for (final c in courses) SelectItem(c.localId, '${c.code} · ${c.name}')],
+              items: [
+                for (final c in courses)
+                  SelectItem(c.localId, '${c.code} · ${c.name}')
+              ],
               onChanged: (v) => setState(() => _courseId = v),
             ),
             const SizedBox(height: 14),
-            AppTextField(controller: _content, label: 'Content', icon: Icons.notes, maxLines: 12,
-                validator: (v) => Validators.required(v, 'Content') ?? Validators.maxLen(v, 20000, 'Content')),
+            AppTextField(
+                controller: _content,
+                label: 'Content',
+                icon: Icons.notes,
+                maxLines: 12,
+                validator: (v) =>
+                    Validators.required(v, 'Content') ??
+                    Validators.maxLen(v, 20000, 'Content')),
             if (_editing) ...[
               const SizedBox(height: 8),
-              Text('Created ${Fmt.dateTime(widget.note!.createdAt)}', style: Theme.of(context).textTheme.bodySmall),
+              Text('Created ${Fmt.dateTime(widget.note!.createdAt)}',
+                  style: Theme.of(context).textTheme.bodySmall),
             ],
             const SizedBox(height: 20),
             FilledButton.icon(
               onPressed: _saving ? null : _save,
-              icon: _saving ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.save_outlined),
+              icon: _saving
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(Icons.save_outlined),
               label: Text(_editing ? 'Save changes' : 'Save note'),
             ),
           ]),

@@ -43,14 +43,28 @@ class Specs {
     table: 'courses',
     apiPath: '/courses',
     labelField: 'name',
-    textFields: ['name', 'code', 'lecturer', 'description', 'startDate', 'endDate'],
+    textFields: [
+      'name',
+      'code',
+      'lecturer',
+      'description',
+      'startDate',
+      'endDate'
+    ],
   );
 
   static const assignment = EntitySpec(
     table: 'assignments',
     apiPath: '/assignments',
     labelField: 'title',
-    textFields: ['courseClientId', 'title', 'description', 'dueDate', 'priority', 'status'],
+    textFields: [
+      'courseClientId',
+      'title',
+      'description',
+      'dueDate',
+      'priority',
+      'status'
+    ],
     parentField: 'courseClientId',
     parentRequired: true,
   );
@@ -59,7 +73,14 @@ class Specs {
     table: 'study_sessions',
     apiPath: '/study-sessions',
     labelField: 'topic',
-    textFields: ['courseClientId', 'topic', 'date', 'startTime', 'endTime', 'description'],
+    textFields: [
+      'courseClientId',
+      'topic',
+      'date',
+      'startTime',
+      'endTime',
+      'description'
+    ],
     intFields: ['completed'],
     parentField: 'courseClientId',
     parentRequired: true,
@@ -78,11 +99,25 @@ class Specs {
     table: 'events',
     apiPath: '/events',
     labelField: 'title',
-    textFields: ['title', 'type', 'date', 'startTime', 'endTime', 'location', 'description'],
+    textFields: [
+      'title',
+      'type',
+      'date',
+      'startTime',
+      'endTime',
+      'location',
+      'description'
+    ],
   );
 
   /// Dependency order: parents first (used for push order; reversed for deletes).
-  static const List<EntitySpec> all = [course, assignment, studySession, note, event];
+  static const List<EntitySpec> all = [
+    course,
+    assignment,
+    studySession,
+    note,
+    event
+  ];
 
   static EntitySpec byTable(String t) => all.firstWhere((s) => s.table == t);
 }

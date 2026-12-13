@@ -1,4 +1,3 @@
-
 import 'package:flutter/foundation.dart' show kReleaseMode;
 
 /// Central place for configuration & enum <-> label mappings.
@@ -11,8 +10,7 @@ class AppConfig {
       'https://edutrack-backend-cw2.enzonic.dev/api';
 
   /// Android EMULATOR alias for the host computer's localhost (debug builds default to this).
-  static const String emulatorApiBaseUrl =
-      'http://10.0.2.2:5000/api';
+  static const String emulatorApiBaseUrl = 'http://10.0.2.2:5000/api';
 
   /// Override at build time using:
   /// flutter run --dart-define=API_BASE_URL=https://your-backend-url/api
@@ -26,12 +24,9 @@ class AppConfig {
   ///
   /// The address can also be changed inside the app
   /// (login screen or Profile > Server address).
-  static const String defaultApiBaseUrl =
-      String.fromEnvironment(
+  static const String defaultApiBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: kReleaseMode
-        ? productionApiBaseUrl
-        : emulatorApiBaseUrl,
+    defaultValue: kReleaseMode ? productionApiBaseUrl : emulatorApiBaseUrl,
   );
 
   static const Duration requestTimeout = Duration(seconds: 12);
@@ -45,27 +40,16 @@ class AppConfig {
 
 enum Priority { low, medium, high }
 
-enum AssignmentStatus {
-  notStarted,
-  inProgress,
-  completed,
-  overdue
-}
+enum AssignmentStatus { notStarted, inProgress, completed, overdue }
 
-enum EventType {
-  exam,
-  classSchedule,
-  event
-}
+enum EventType { exam, classSchedule, event }
 
 extension PriorityX on Priority {
   String get api => name;
 
-  String get label =>
-      name[0].toUpperCase() + name.substring(1);
+  String get label => name[0].toUpperCase() + name.substring(1);
 
-  static Priority parse(String? v) =>
-      Priority.values.firstWhere(
+  static Priority parse(String? v) => Priority.values.firstWhere(
         (e) => e.name == v,
         orElse: () => Priority.medium,
       );
@@ -113,13 +97,11 @@ extension AssignmentStatusX on AssignmentStatus {
 }
 
 extension EventTypeX on EventType {
-  String get api =>
-      this == EventType.classSchedule ? 'class' : name;
+  String get api => this == EventType.classSchedule ? 'class' : name;
 
-  String get label =>
-      this == EventType.classSchedule
-          ? 'Class'
-          : name[0].toUpperCase() + name.substring(1);
+  String get label => this == EventType.classSchedule
+      ? 'Class'
+      : name[0].toUpperCase() + name.substring(1);
 
   static EventType parse(String? v) {
     if (v == 'class') return EventType.classSchedule;

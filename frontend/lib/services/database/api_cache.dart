@@ -20,17 +20,23 @@ class ApiCache {
     final d = await db.database;
     await d.insert(
       AppDatabase.cacheTable,
-      {'cacheKey': key, 'body': jsonEncode(value), 'savedAt': DateTime.now().toUtc().toIso8601String()},
+      {
+        'cacheKey': key,
+        'body': jsonEncode(value),
+        'savedAt': DateTime.now().toUtc().toIso8601String()
+      },
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
   }
 
   Future<CachedValue?> get(String key) async {
     final d = await db.database;
-    final rows = await d.query(AppDatabase.cacheTable, where: 'cacheKey = ?', whereArgs: [key], limit: 1);
+    final rows = await d.query(AppDatabase.cacheTable,
+        where: 'cacheKey = ?', whereArgs: [key], limit: 1);
     if (rows.isEmpty) return null;
     try {
-      return CachedValue(jsonDecode(rows.first['body'] as String), DateTime.parse(rows.first['savedAt'] as String));
+      return CachedValue(jsonDecode(rows.first['body'] as String),
+          DateTime.parse(rows.first['savedAt'] as String));
     } catch (_) {
       return null; // corrupt row: behave as "not cached"
     }
@@ -38,6 +44,7 @@ class ApiCache {
 
   Future<void> clearUser(String userId) async {
     final d = await db.database;
-    await d.delete(AppDatabase.cacheTable, where: 'cacheKey LIKE ?', whereArgs: ['$userId|%']);
+    await d.delete(AppDatabase.cacheTable,
+        where: 'cacheKey LIKE ?', whereArgs: ['$userId|%']);
   }
 }

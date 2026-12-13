@@ -35,7 +35,8 @@ class _AuditLogScreenState extends State<AuditLogScreen> {
   Future<void> _more() async {
     setState(() => _loadingMore = true);
     try {
-      final p = await context.read<AdminRepository>().auditLogs(page: _page + 1);
+      final p =
+          await context.read<AdminRepository>().auditLogs(page: _page + 1);
       _items.addAll(p.items);
       _page += 1;
       _total = p.total;
@@ -54,7 +55,11 @@ class _AuditLogScreenState extends State<AuditLogScreen> {
         loader: _first,
         builder: (context, _, reload) {
           if (_items.isEmpty) {
-            return const EmptyState(icon: Icons.history, title: 'Nothing recorded yet', message: 'Administrative actions such as creating users or changing roles appear here.');
+            return const EmptyState(
+                icon: Icons.history,
+                title: 'Nothing recorded yet',
+                message:
+                    'Administrative actions such as creating users or changing roles appear here.');
           }
           return RefreshIndicator(
             onRefresh: () async => setState(() => _version++),
@@ -63,12 +68,14 @@ class _AuditLogScreenState extends State<AuditLogScreen> {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: AppCard(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                     child: ListTile(
                       contentPadding: EdgeInsets.zero,
                       leading: const Icon(Icons.history),
                       title: Text(e.action),
-                      subtitle: Text('${e.actorName} · ${Fmt.dateTime(e.createdAt)}\n${e.details}'),
+                      subtitle: Text(
+                          '${e.actorName} · ${Fmt.dateTime(e.createdAt)}\n${e.details}'),
                       isThreeLine: e.details.isNotEmpty,
                     ),
                   ),
@@ -76,8 +83,13 @@ class _AuditLogScreenState extends State<AuditLogScreen> {
               if (_items.length < _total)
                 Center(
                   child: _loadingMore
-                      ? const Padding(padding: EdgeInsets.all(12), child: CircularProgressIndicator())
-                      : TextButton(onPressed: _more, child: Text('Load more (${_items.length} of $_total)')),
+                      ? const Padding(
+                          padding: EdgeInsets.all(12),
+                          child: CircularProgressIndicator())
+                      : TextButton(
+                          onPressed: _more,
+                          child:
+                              Text('Load more (${_items.length} of $_total)')),
                 ),
             ]),
           );

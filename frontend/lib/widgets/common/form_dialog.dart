@@ -24,7 +24,8 @@ Future<bool> showFormDialog(
       return StatefulBuilder(
         builder: (ctx, setState) => AlertDialog(
           title: Text(title),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           content: SizedBox(
             width: 420,
             child: SingleChildScrollView(
@@ -34,15 +35,21 @@ Future<bool> showFormDialog(
                   if (error != null)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 12),
-                      child: Text(error!, style: TextStyle(color: Theme.of(ctx).colorScheme.error)),
+                      child: Text(error!,
+                          style: TextStyle(
+                              color: Theme.of(ctx).colorScheme.error)),
                     ),
-                  for (final f in fields) Padding(padding: const EdgeInsets.only(bottom: 12), child: f),
+                  for (final f in fields)
+                    Padding(
+                        padding: const EdgeInsets.only(bottom: 12), child: f),
                 ]),
               ),
             ),
           ),
           actions: [
-            TextButton(onPressed: busy ? null : () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+            TextButton(
+                onPressed: busy ? null : () => Navigator.pop(ctx, false),
+                child: const Text('Cancel')),
             FilledButton(
               style: FilledButton.styleFrom(minimumSize: const Size(96, 44)),
               onPressed: busy
@@ -68,7 +75,12 @@ Future<bool> showFormDialog(
                         });
                       }
                     },
-              child: busy ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Text(submitLabel),
+              child: busy
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2))
+                  : Text(submitLabel),
             ),
           ],
         ),

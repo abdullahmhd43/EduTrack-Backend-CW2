@@ -24,16 +24,28 @@ class DateField extends FormField<DateTime> {
                 var initial = state.value ?? DateTime.now();
                 if (initial.isBefore(first)) initial = first;
                 if (initial.isAfter(last)) initial = last;
-                final picked = await showDatePicker(context: state.context, initialDate: initial, firstDate: first, lastDate: last);
+                final picked = await showDatePicker(
+                    context: state.context,
+                    initialDate: initial,
+                    firstDate: first,
+                    lastDate: last);
                 if (picked != null) {
                   state.didChange(picked);
                   onChanged(picked);
                 }
               },
               child: InputDecorator(
-                decoration: InputDecoration(labelText: label, prefixIcon: Icon(icon), errorText: state.errorText),
-                child: Text(state.value == null ? 'Select date' : Fmt.pretty(state.value!),
-                    style: state.value == null ? TextStyle(color: Theme.of(state.context).hintColor) : null),
+                decoration: InputDecoration(
+                    labelText: label,
+                    prefixIcon: Icon(icon),
+                    errorText: state.errorText),
+                child: Text(
+                    state.value == null
+                        ? 'Select date'
+                        : Fmt.pretty(state.value!),
+                    style: state.value == null
+                        ? TextStyle(color: Theme.of(state.context).hintColor)
+                        : null),
               ),
             );
           },
@@ -59,9 +71,12 @@ class TimeField extends FormField<String> {
                 final v = state.value;
                 if (v != null && v.contains(':')) {
                   final p = v.split(':');
-                  initial = TimeOfDay(hour: int.tryParse(p[0]) ?? 9, minute: int.tryParse(p[1]) ?? 0);
+                  initial = TimeOfDay(
+                      hour: int.tryParse(p[0]) ?? 9,
+                      minute: int.tryParse(p[1]) ?? 0);
                 }
-                final picked = await showTimePicker(context: state.context, initialTime: initial);
+                final picked = await showTimePicker(
+                    context: state.context, initialTime: initial);
                 if (picked != null) {
                   final s = Fmt.time(picked.hour, picked.minute);
                   state.didChange(s);
@@ -69,8 +84,14 @@ class TimeField extends FormField<String> {
                 }
               },
               child: InputDecorator(
-                decoration: InputDecoration(labelText: label, prefixIcon: Icon(icon), errorText: state.errorText),
-                child: Text(state.value ?? 'Select time', style: state.value == null ? TextStyle(color: Theme.of(state.context).hintColor) : null),
+                decoration: InputDecoration(
+                    labelText: label,
+                    prefixIcon: Icon(icon),
+                    errorText: state.errorText),
+                child: Text(state.value ?? 'Select time',
+                    style: state.value == null
+                        ? TextStyle(color: Theme.of(state.context).hintColor)
+                        : null),
               ),
             );
           },
@@ -123,8 +144,11 @@ class SelectField<T> extends FormField<T> {
                           ListTile(
                             leading: i.icon == null ? null : Icon(i.icon),
                             title: Text(i.label),
-                            trailing: i.value == state.value ? const Icon(Icons.check) : null,
-                            onTap: () => Navigator.pop(ctx, _Picked<T>(i.value)),
+                            trailing: i.value == state.value
+                                ? const Icon(Icons.check)
+                                : null,
+                            onTap: () =>
+                                Navigator.pop(ctx, _Picked<T>(i.value)),
                           ),
                       ],
                     ),
@@ -143,7 +167,9 @@ class SelectField<T> extends FormField<T> {
                   errorText: state.errorText,
                 ),
                 child: Text(currentLabel ?? placeholder,
-                    style: currentLabel == null ? TextStyle(color: Theme.of(state.context).hintColor) : null),
+                    style: currentLabel == null
+                        ? TextStyle(color: Theme.of(state.context).hintColor)
+                        : null),
               ),
             );
           },

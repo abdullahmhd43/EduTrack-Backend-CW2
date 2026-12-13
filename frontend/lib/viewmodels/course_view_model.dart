@@ -35,7 +35,8 @@ class CourseViewModel extends EntityViewModel<Course> {
   }
 
   /// All courses, A-Z (used by dropdowns and statistics).
-  List<Course> get sorted => [...items]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+  List<Course> get sorted => [...items]
+    ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
 
   /// Courses matching the search text (name, code, lecturer, description), in the chosen order.
   List<Course> get filtered {
@@ -49,9 +50,11 @@ class CourseViewModel extends EntityViewModel<Course> {
     }).toList();
     switch (sort) {
       case CourseSort.nameAsc:
-        list.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+        list.sort(
+            (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
       case CourseSort.codeAsc:
-        list.sort((a, b) => a.code.toLowerCase().compareTo(b.code.toLowerCase()));
+        list.sort(
+            (a, b) => a.code.toLowerCase().compareTo(b.code.toLowerCase()));
       case CourseSort.newestFirst:
         list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
       case CourseSort.endingSoon:

@@ -10,7 +10,8 @@ class EventViewModel extends EntityViewModel<AcademicEvent> {
 
   void selectDay(DateTime d) {
     selectedDay = Fmt.dayOnly(d);
-    if (d.month != focusedMonth.month || d.year != focusedMonth.year) focusedMonth = DateTime(d.year, d.month);
+    if (d.month != focusedMonth.month || d.year != focusedMonth.year)
+      focusedMonth = DateTime(d.year, d.month);
     refreshView();
   }
 
@@ -40,7 +41,10 @@ class EventViewModel extends EntityViewModel<AcademicEvent> {
 
   List<AcademicEvent> upcoming({DateTime? now, int? limit}) {
     final n = now ?? DateTime.now();
-    final list = items.where((e) => !e.startsAt.isBefore(Fmt.dayOnly(n))).toList()..sort(_cmp);
+    final list = items
+        .where((e) => !e.startsAt.isBefore(Fmt.dayOnly(n)))
+        .toList()
+      ..sort(_cmp);
     return limit == null ? list : list.take(limit).toList();
   }
 }

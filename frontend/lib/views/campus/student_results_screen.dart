@@ -32,16 +32,28 @@ class StudentResultsScreen extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: AppCard(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('${c.code} · ${c.name}', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-                      const SizedBox(height: 8),
-                      ProgressStats(c.summary),
-                    ]),
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('${c.code} · ${c.name}',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleSmall
+                                  ?.copyWith(fontWeight: FontWeight.w700)),
+                          const SizedBox(height: 8),
+                          ProgressStats(c.summary),
+                        ]),
                   ),
                 ),
               const SectionHeader('All assignments'),
-              if (p.overall.items.isEmpty) const AppCard(child: Text('No assignments yet. They appear once you are enrolled in a course.')),
-              for (final i in p.overall.items) Padding(padding: const EdgeInsets.only(bottom: 8), child: ProgressItemTile(i)),
+              if (p.overall.items.isEmpty)
+                const AppCard(
+                    child: Text(
+                        'No assignments yet. They appear once you are enrolled in a course.')),
+              for (final i in p.overall.items)
+                Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: ProgressItemTile(i)),
             ]),
           );
         },

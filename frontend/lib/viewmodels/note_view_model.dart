@@ -22,7 +22,8 @@ class NoteViewModel extends EntityViewModel<Note> {
     final list = items.where((n) {
       if (courseId != null && n.courseId != courseId) return false;
       if (q.isEmpty) return true;
-      return n.title.toLowerCase().contains(q) || n.content.toLowerCase().contains(q);
+      return n.title.toLowerCase().contains(q) ||
+          n.content.toLowerCase().contains(q);
     }).toList();
     list.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
     return list;

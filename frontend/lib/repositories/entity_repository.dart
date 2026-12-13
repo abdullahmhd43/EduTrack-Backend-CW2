@@ -15,11 +15,16 @@ class EntityRepository<T extends SyncModel> {
   final T Function(Map<String, Object?> row) fromRow;
   static const _uuid = Uuid();
 
-  EntityRepository({required this.spec, required this.store, required this.user, required this.fromRow});
+  EntityRepository(
+      {required this.spec,
+      required this.store,
+      required this.user,
+      required this.fromRow});
 
   Stream<String> get changes => store.changes.where((t) => t == spec.table);
 
-  Future<List<T>> getAll() async => (await store.all(spec, user.requireUserId)).map(fromRow).toList();
+  Future<List<T>> getAll() async =>
+      (await store.all(spec, user.requireUserId)).map(fromRow).toList();
 
   Future<T?> getById(String localId) async {
     final r = await store.find(spec, localId);
@@ -48,9 +53,11 @@ class EntityRepository<T extends SyncModel> {
 
   Future<void> update(String localId, Map<String, Object?> fields) async {
     final row = await store.find(spec, localId);
-    if (row == null || row['deletedAt'] != null) throw const AppException('This record no longer exists.');
+    if (row == null || row['deletedAt'] != null)
+      throw const AppException('This record no longer exists.');
     if (row['syncStatus'] == SyncStatus.conflict) {
-      throw const AppException('Resolve the sync conflict in Sync Center before editing this item.');
+      throw const AppException(
+          'Resolve the sync conflict in Sync Center before editing this item.');
     }
     await store.updateRecord(
       spec,

@@ -59,24 +59,48 @@ class AppDependencies {
   AppDependencies() {
     apiConfig = ApiConfig();
     storage = SecureStorageService();
-    api = ApiClient(config: apiConfig, tokenProvider: () => storage.readToken());
+    api =
+        ApiClient(config: apiConfig, tokenProvider: () => storage.readToken());
     connectivity = ConnectivityService(api);
     database = AppDatabase();
     store = LocalStore(database);
     userContext = UserContext();
-    sync = SyncService(store: store, api: api, connectivity: connectivity, user: userContext);
+    sync = SyncService(
+        store: store, api: api, connectivity: connectivity, user: userContext);
     authRepo = AuthRepository(api, storage);
     apiCache = ApiCache(database);
     adminRepo = AdminRepository(api);
     lecturerRepo = LecturerRepository(api);
-    studentCampusRepo = StudentCampusRepository(api, apiCache, () => userContext.userId);
-    auth = AuthViewModel(repo: authRepo, storage: storage, apiConfig: apiConfig);
+    studentCampusRepo =
+        StudentCampusRepository(api, apiCache, () => userContext.userId);
+    auth =
+        AuthViewModel(repo: authRepo, storage: storage, apiConfig: apiConfig);
 
-    final courseRepo = EntityRepository<Course>(spec: Specs.course, store: store, user: userContext, fromRow: Course.fromRow);
-    final assignmentRepo = EntityRepository<Assignment>(spec: Specs.assignment, store: store, user: userContext, fromRow: Assignment.fromRow);
-    final sessionRepo = EntityRepository<StudySession>(spec: Specs.studySession, store: store, user: userContext, fromRow: StudySession.fromRow);
-    final noteRepo = EntityRepository<Note>(spec: Specs.note, store: store, user: userContext, fromRow: Note.fromRow);
-    final eventRepo = EntityRepository<AcademicEvent>(spec: Specs.event, store: store, user: userContext, fromRow: AcademicEvent.fromRow);
+    final courseRepo = EntityRepository<Course>(
+        spec: Specs.course,
+        store: store,
+        user: userContext,
+        fromRow: Course.fromRow);
+    final assignmentRepo = EntityRepository<Assignment>(
+        spec: Specs.assignment,
+        store: store,
+        user: userContext,
+        fromRow: Assignment.fromRow);
+    final sessionRepo = EntityRepository<StudySession>(
+        spec: Specs.studySession,
+        store: store,
+        user: userContext,
+        fromRow: StudySession.fromRow);
+    final noteRepo = EntityRepository<Note>(
+        spec: Specs.note,
+        store: store,
+        user: userContext,
+        fromRow: Note.fromRow);
+    final eventRepo = EntityRepository<AcademicEvent>(
+        spec: Specs.event,
+        store: store,
+        user: userContext,
+        fromRow: AcademicEvent.fromRow);
 
     courses = CourseViewModel(courseRepo);
     assignments = AssignmentViewModel(assignmentRepo);
@@ -84,7 +108,12 @@ class AppDependencies {
     notes = NoteViewModel(noteRepo);
     events = EventViewModel(eventRepo);
     insights = InsightsViewModel(
-        courses: courseRepo, assignments: assignmentRepo, sessions: sessionRepo, events: eventRepo, notes: noteRepo, store: store);
+        courses: courseRepo,
+        assignments: assignmentRepo,
+        sessions: sessionRepo,
+        events: eventRepo,
+        notes: noteRepo,
+        store: store);
 
     // A 401 from the server means the token is no longer valid -> sign out.
     api.onUnauthorized = () => auth.logout();
@@ -95,7 +124,14 @@ class AppDependencies {
     // Only students own the private offline planner (SQLite + sync). Lecturers and admins use the online
     // panels, so the planner is not scoped to them and no planner sync is attempted for their accounts.
     userContext.userId = (user != null && user.isStudent) ? user.id : null;
-    await Future.wait([courses.load(), assignments.load(), sessions.load(), notes.load(), events.load(), insights.load()]);
+    await Future.wait([
+      courses.load(),
+      assignments.load(),
+      sessions.load(),
+      notes.load(),
+      events.load(),
+      insights.load()
+    ]);
     await sync.onSessionChanged();
   }
 

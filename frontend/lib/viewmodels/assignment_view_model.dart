@@ -14,7 +14,12 @@ class AssignmentViewModel extends EntityViewModel<Assignment> {
   AssignmentStatus? status; // may be "overdue" (derived)
   DateTimeRange? dueRange;
 
-  bool get hasFilters => query.isNotEmpty || courseId != null || priority != null || status != null || dueRange != null;
+  bool get hasFilters =>
+      query.isNotEmpty ||
+      courseId != null ||
+      priority != null ||
+      status != null ||
+      dueRange != null;
 
   void setQuery(String q) {
     query = q;
@@ -55,14 +60,17 @@ class AssignmentViewModel extends EntityViewModel<Assignment> {
     final now = DateTime.now();
     final q = query.trim().toLowerCase();
     final list = items.where((a) {
-      if (q.isNotEmpty && !(a.title.toLowerCase().contains(q) || a.description.toLowerCase().contains(q))) return false;
+      if (q.isNotEmpty &&
+          !(a.title.toLowerCase().contains(q) ||
+              a.description.toLowerCase().contains(q))) return false;
       if (courseId != null && a.courseId != courseId) return false;
       if (priority != null && a.priority != priority) return false;
       if (status != null && a.statusAt(now) != status) return false;
       final r = dueRange;
       if (r != null) {
         final d = Fmt.dayOnly(a.dueDate.toLocal());
-        if (d.isBefore(Fmt.dayOnly(r.start)) || d.isAfter(Fmt.dayOnly(r.end))) return false;
+        if (d.isBefore(Fmt.dayOnly(r.start)) || d.isAfter(Fmt.dayOnly(r.end)))
+          return false;
       }
       return true;
     }).toList();
@@ -70,12 +78,19 @@ class AssignmentViewModel extends EntityViewModel<Assignment> {
     return list;
   }
 
-  List<Assignment> forCourse(String courseId) => items.where((a) => a.courseId == courseId).toList()..sort((a, b) => a.dueDate.compareTo(b.dueDate));
+  List<Assignment> forCourse(String courseId) =>
+      items.where((a) => a.courseId == courseId).toList()
+        ..sort((a, b) => a.dueDate.compareTo(b.dueDate));
 
   /// Quick status change from a card.
   Future<String?> changeStatus(Assignment a, AssignmentStatus s) => update(
         a.localId,
         Assignment.fields(
-            courseId: a.courseId, title: a.title, description: a.description, dueDate: a.dueDate, priority: a.priority, status: s),
+            courseId: a.courseId,
+            title: a.title,
+            description: a.description,
+            dueDate: a.dueDate,
+            priority: a.priority,
+            status: s),
       );
 }

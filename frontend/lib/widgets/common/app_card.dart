@@ -6,7 +6,12 @@ class AppCard extends StatelessWidget {
   final EdgeInsetsGeometry padding;
   final Color? color;
 
-  const AppCard({super.key, required this.child, this.onTap, this.padding = const EdgeInsets.all(16), this.color});
+  const AppCard(
+      {super.key,
+      required this.child,
+      this.onTap,
+      this.padding = const EdgeInsets.all(16),
+      this.color});
 
   @override
   Widget build(BuildContext context) {
@@ -20,7 +25,8 @@ class AppCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         side: BorderSide(color: scheme.outlineVariant),
       ),
-      child: InkWell(onTap: onTap, child: Padding(padding: padding, child: child)),
+      child:
+          InkWell(onTap: onTap, child: Padding(padding: padding, child: child)),
     );
   }
 }

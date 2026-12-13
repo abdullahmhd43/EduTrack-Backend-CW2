@@ -13,7 +13,8 @@ class ConnectivityService {
   final _controller = StreamController<bool>.broadcast();
   bool _online = false;
 
-  ConnectivityService(this.api, {Connectivity? connectivity}) : _connectivity = connectivity ?? Connectivity();
+  ConnectivityService(this.api, {Connectivity? connectivity})
+      : _connectivity = connectivity ?? Connectivity();
 
   bool get isOnline => _online;
 

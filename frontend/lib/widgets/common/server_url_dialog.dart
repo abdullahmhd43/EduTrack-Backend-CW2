@@ -13,18 +13,26 @@ Future<void> showServerUrlDialog(BuildContext context) async {
     context: context,
     builder: (ctx) => AlertDialog(
       title: const Text('Server address'),
-      content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-        TextField(
-          controller: controller,
-          keyboardType: TextInputType.url,
-          decoration: const InputDecoration(labelText: 'API base URL', hintText: 'http://192.168.1.10:5000/api'),
-        ),
-        const SizedBox(height: 10),
-        const Text('Emulator: http://10.0.2.2:5000/api\nPhysical phone: use your computer\'s Wi-Fi IP, never localhost.',
-            style: TextStyle(fontSize: 12)),
-      ]),
+      content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextField(
+              controller: controller,
+              keyboardType: TextInputType.url,
+              decoration: const InputDecoration(
+                  labelText: 'API base URL',
+                  hintText: 'http://192.168.1.10:5000/api'),
+            ),
+            const SizedBox(height: 10),
+            const Text(
+                'Emulator: http://10.0.2.2:5000/api\nPhysical phone: use your computer\'s Wi-Fi IP, never localhost.',
+                style: TextStyle(fontSize: 12)),
+          ]),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+        TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel')),
         FilledButton(
           style: FilledButton.styleFrom(minimumSize: const Size(88, 44)),
           onPressed: () {

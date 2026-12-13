@@ -44,8 +44,10 @@ class SyncStatusBanner extends StatelessWidget {
 
     final extras = <String>[
       if (sync.pendingCount > 0) '${sync.pendingCount} pending',
-      if (sync.conflictCount > 0) '${sync.conflictCount} conflict${sync.conflictCount == 1 ? '' : 's'}',
-      if (sync.state == SyncState.synced && sync.lastSyncedAt != null) Fmt.time(sync.lastSyncedAt!.hour, sync.lastSyncedAt!.minute),
+      if (sync.conflictCount > 0)
+        '${sync.conflictCount} conflict${sync.conflictCount == 1 ? '' : 's'}',
+      if (sync.state == SyncState.synced && sync.lastSyncedAt != null)
+        Fmt.time(sync.lastSyncedAt!.hour, sync.lastSyncedAt!.minute),
     ];
 
     return Material(
@@ -56,19 +58,27 @@ class SyncStatusBanner extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
           child: Row(children: [
             spinning
-                ? SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: color))
+                ? SizedBox(
+                    width: 16,
+                    height: 16,
+                    child:
+                        CircularProgressIndicator(strokeWidth: 2, color: color))
                 : Icon(icon, size: 18, color: color),
             const SizedBox(width: 8),
-            Text(label, style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 13)),
+            Text(label,
+                style: TextStyle(
+                    color: color, fontWeight: FontWeight.w700, fontSize: 13)),
             if (extras.isNotEmpty) ...[
               const SizedBox(width: 8),
               Expanded(
                 child: Text('· ${extras.join(' · ')}',
-                    overflow: TextOverflow.ellipsis, style: TextStyle(color: color, fontSize: 12)),
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: color, fontSize: 12)),
               ),
             ] else
               const Spacer(),
-            if (sync.state == SyncState.failed || (sync.state == SyncState.offline && sync.pendingCount > 0))
+            if (sync.state == SyncState.failed ||
+                (sync.state == SyncState.offline && sync.pendingCount > 0))
               Icon(Icons.chevron_right, size: 18, color: color),
           ]),
         ),

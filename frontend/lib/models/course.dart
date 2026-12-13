@@ -56,6 +56,11 @@ class Course extends SyncModel {
       };
 
   @override
-  Map<String, Object?> toFields() =>
-      fields(name: name, code: code, lecturer: lecturer, description: description, startDate: startDate, endDate: endDate);
+  Map<String, Object?> toFields() => fields(
+      name: name,
+      code: code,
+      lecturer: lecturer,
+      description: description,
+      startDate: startDate,
+      endDate: endDate);
 }

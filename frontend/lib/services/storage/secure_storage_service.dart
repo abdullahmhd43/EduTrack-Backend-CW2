@@ -11,7 +11,8 @@ class SecureStorageService {
   static const _kApiUrl = 'api_base_url';
 
   final FlutterSecureStorage _s;
-  SecureStorageService([FlutterSecureStorage? s]) : _s = s ?? const FlutterSecureStorage();
+  SecureStorageService([FlutterSecureStorage? s])
+      : _s = s ?? const FlutterSecureStorage();
 
   Future<String?> readToken() => _s.read(key: _kToken);
   Future<void> saveToken(String t) => _s.write(key: _kToken, value: t);
@@ -26,7 +27,8 @@ class SecureStorageService {
     }
   }
 
-  Future<void> saveUser(User u) => _s.write(key: _kUser, value: jsonEncode(u.toJson()));
+  Future<void> saveUser(User u) =>
+      _s.write(key: _kUser, value: jsonEncode(u.toJson()));
 
   Future<String?> readApiUrl() => _s.read(key: _kApiUrl);
   Future<void> saveApiUrl(String v) => _s.write(key: _kApiUrl, value: v);

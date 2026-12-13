@@ -48,7 +48,8 @@ class AppDatabase {
     ];
     for (final f in s.textFields) {
       if (f == s.parentField) {
-        cols.add('$f TEXT${s.parentRequired ? ' NOT NULL' : ''} REFERENCES courses(localId) ON DELETE CASCADE');
+        cols.add(
+            '$f TEXT${s.parentRequired ? ' NOT NULL' : ''} REFERENCES courses(localId) ON DELETE CASCADE');
       } else {
         cols.add("$f TEXT NOT NULL DEFAULT ''");
       }
@@ -71,9 +72,12 @@ class AppDatabase {
   Future<void> _onCreate(Database db, int v) async {
     for (final s in Specs.all) {
       await db.execute(createTableSql(s));
-      await db.execute('CREATE INDEX idx_${s.table}_user ON ${s.table}(userId, deletedAt)');
-      await db.execute('CREATE INDEX idx_${s.table}_server ON ${s.table}(serverId)');
-      await db.execute('CREATE INDEX idx_${s.table}_sync ON ${s.table}(syncStatus)');
+      await db.execute(
+          'CREATE INDEX idx_${s.table}_user ON ${s.table}(userId, deletedAt)');
+      await db.execute(
+          'CREATE INDEX idx_${s.table}_server ON ${s.table}(serverId)');
+      await db.execute(
+          'CREATE INDEX idx_${s.table}_sync ON ${s.table}(syncStatus)');
     }
     // Pending-changes queue. UNIQUE(entity, localId) coalesces repeated edits into one operation.
     await db.execute('''

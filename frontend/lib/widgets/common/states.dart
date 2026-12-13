@@ -20,7 +20,13 @@ class EmptyState extends StatelessWidget {
   final String? actionLabel;
   final VoidCallback? onAction;
 
-  const EmptyState({super.key, required this.icon, required this.title, required this.message, this.actionLabel, this.onAction});
+  const EmptyState(
+      {super.key,
+      required this.icon,
+      required this.title,
+      required this.message,
+      this.actionLabel,
+      this.onAction});
 
   @override
   Widget build(BuildContext context) {
@@ -31,13 +37,21 @@ class EmptyState extends StatelessWidget {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Container(
             padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(color: t.colorScheme.primaryContainer, shape: BoxShape.circle),
-            child: Icon(icon, size: 40, color: t.colorScheme.onPrimaryContainer),
+            decoration: BoxDecoration(
+                color: t.colorScheme.primaryContainer, shape: BoxShape.circle),
+            child:
+                Icon(icon, size: 40, color: t.colorScheme.onPrimaryContainer),
           ),
           const SizedBox(height: 16),
-          Text(title, style: t.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700), textAlign: TextAlign.center),
+          Text(title,
+              style: t.textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w700),
+              textAlign: TextAlign.center),
           const SizedBox(height: 6),
-          Text(message, style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant), textAlign: TextAlign.center),
+          Text(message,
+              style: t.textTheme.bodyMedium
+                  ?.copyWith(color: t.colorScheme.onSurfaceVariant),
+              textAlign: TextAlign.center),
           if (actionLabel != null && onAction != null) ...[
             const SizedBox(height: 16),
             FilledButton.tonal(onPressed: onAction, child: Text(actionLabel!)),

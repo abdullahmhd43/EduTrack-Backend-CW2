@@ -20,12 +20,18 @@ class ApiClient {
   /// Called when the server answers 401 so the app can log out.
   void Function()? onUnauthorized;
 
-  ApiClient({required this.config, required this.tokenProvider, http.Client? client}) : _http = client ?? http.Client();
+  ApiClient(
+      {required this.config, required this.tokenProvider, http.Client? client})
+      : _http = client ?? http.Client();
 
-  Uri _uri(String path, [Map<String, String>? query]) => Uri.parse('${config.baseUrl}$path').replace(queryParameters: query);
+  Uri _uri(String path, [Map<String, String>? query]) =>
+      Uri.parse('${config.baseUrl}$path').replace(queryParameters: query);
 
   Future<Map<String, String>> _headers({bool auth = true}) async {
-    final h = {'Content-Type': 'application/json', 'Accept': 'application/json'};
+    final h = {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json'
+    };
     if (auth) {
       final t = await tokenProvider();
       if (t != null) h['Authorization'] = 'Bearer $t';
@@ -34,27 +40,49 @@ class ApiClient {
   }
 
   /// Register/login do bcrypt work on the server, so they get a longer limit (see AppConfig.authTimeout).
-  Duration _limitFor(String path) => path.startsWith('/auth/') ? AppConfig.authTimeout : AppConfig.requestTimeout;
+  Duration _limitFor(String path) => path.startsWith('/auth/')
+      ? AppConfig.authTimeout
+      : AppConfig.requestTimeout;
 
-  Future<Map<String, dynamic>> get(String path, {bool auth = true, Map<String, String>? query}) =>
-      _send('GET', path, () async => _http.get(_uri(path, query), headers: await _headers(auth: auth)));
+  Future<Map<String, dynamic>> get(String path,
+          {bool auth = true, Map<String, String>? query}) =>
+      _send(
+          'GET',
+          path,
+          () async => _http.get(_uri(path, query),
+              headers: await _headers(auth: auth)));
 
-  Future<Map<String, dynamic>> post(String path, Map<String, dynamic> body, {bool auth = true}) =>
-      _send('POST', path, () async => _http.post(_uri(path), headers: await _headers(auth: auth), body: jsonEncode(body)));
+  Future<Map<String, dynamic>> post(String path, Map<String, dynamic> body,
+          {bool auth = true}) =>
+      _send(
+          'POST',
+          path,
+          () async => _http.post(_uri(path),
+              headers: await _headers(auth: auth), body: jsonEncode(body)));
 
-  Future<Map<String, dynamic>> put(String path, Map<String, dynamic> body) =>
-      _send('PUT', path, () async => _http.put(_uri(path), headers: await _headers(), body: jsonEncode(body)));
+  Future<Map<String, dynamic>> put(
+          String path, Map<String, dynamic> body) =>
+      _send(
+          'PUT',
+          path,
+          () async => _http.put(_uri(path),
+              headers: await _headers(), body: jsonEncode(body)));
 
   Future<Map<String, dynamic>> patch(String path, Map<String, dynamic> body) =>
-      _send('PATCH', path, () async => _http.patch(_uri(path), headers: await _headers(), body: jsonEncode(body)));
+      _send(
+          'PATCH',
+          path,
+          () async => _http.patch(_uri(path),
+              headers: await _headers(), body: jsonEncode(body)));
 
-  Future<Map<String, dynamic>> delete(String path) =>
-      _send('DELETE', path, () async => _http.delete(_uri(path), headers: await _headers()));
+  Future<Map<String, dynamic>> delete(String path) => _send('DELETE', path,
+      () async => _http.delete(_uri(path), headers: await _headers()));
 
   /// Quick reachability probe: true only if OUR server answers (internet access alone is not enough).
   Future<bool> ping() async {
     try {
-      final r = await _http.get(_uri('/health')).timeout(const Duration(seconds: 5));
+      final r =
+          await _http.get(_uri('/health')).timeout(const Duration(seconds: 5));
       return r.statusCode == 200;
     } catch (_) {
       return false;
@@ -63,10 +91,13 @@ class ApiClient {
 
   /// Debug-only timing line (method, path, outcome, milliseconds). Never logs bodies, headers or tokens.
   void _log(String method, String path, String outcome, Stopwatch sw) {
-    if (kDebugMode) debugPrint('[api] $method $path -> $outcome in ${sw.elapsedMilliseconds}ms');
+    if (kDebugMode)
+      debugPrint(
+          '[api] $method $path -> $outcome in ${sw.elapsedMilliseconds}ms');
   }
 
-  Future<Map<String, dynamic>> _send(String method, String path, Future<http.Response> Function() call) async {
+  Future<Map<String, dynamic>> _send(
+      String method, String path, Future<http.Response> Function() call) async {
     final sw = Stopwatch()..start();
     final http.Response res;
     try {
@@ -96,11 +127,13 @@ class ApiClient {
         if (decoded is Map<String, dynamic>) {
           body = decoded;
         } else {
-          throw const ServerException('Unexpected response format from server.');
+          throw const ServerException(
+              'Unexpected response format from server.');
         }
       } on FormatException {
         // HTML error pages etc. are "invalid responses".
-        if (res.statusCode >= 200 && res.statusCode < 300) throw const ServerException('Invalid response from server.');
+        if (res.statusCode >= 200 && res.statusCode < 300)
+          throw const ServerException('Invalid response from server.');
       }
     }
     final code = res.statusCode;
@@ -110,21 +143,27 @@ class ApiClient {
       case 400:
         final errs = <String, String>{};
         for (final e in (body['errors'] as List?) ?? const []) {
-          if (e is Map && e['field'] != null) errs[e['field'].toString()] = e['message'].toString();
+          if (e is Map && e['field'] != null)
+            errs[e['field'].toString()] = e['message'].toString();
         }
-        final detail = errs.isEmpty ? msg : errs.entries.map((e) => '${e.key}: ${e.value}').join('\n');
+        final detail = errs.isEmpty
+            ? msg
+            : errs.entries.map((e) => '${e.key}: ${e.value}').join('\n');
         throw ValidationException(detail, fieldErrors: errs);
       case 401:
         onUnauthorized?.call();
-        throw UnauthorizedException((body['message'] as String?) ?? 'Session expired. Please log in again.');
+        throw UnauthorizedException((body['message'] as String?) ??
+            'Session expired. Please log in again.');
       case 403:
         throw ForbiddenException(msg);
       case 404:
         throw NotFoundException(msg);
       case 409:
-        throw ConflictException(msg, serverVersion: body['serverVersion'] as Map<String, dynamic>?);
+        throw ConflictException(msg,
+            serverVersion: body['serverVersion'] as Map<String, dynamic>?);
       default:
-        throw ServerException(code >= 500 ? 'Server error. Please try again later.' : msg, code);
+        throw ServerException(
+            code >= 500 ? 'Server error. Please try again later.' : msg, code);
     }
   }
 }

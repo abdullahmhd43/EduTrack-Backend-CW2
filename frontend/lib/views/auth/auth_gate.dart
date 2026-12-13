@@ -17,7 +17,8 @@ class AuthGate extends StatelessWidget {
   Widget build(BuildContext context) {
     final status = context.select<AuthViewModel, AuthStatus>((a) => a.status);
     // The role comes from the server. Each role gets its own panel; the server still checks every request.
-    final role = context.select<AuthViewModel, UserRole>((a) => a.user?.role ?? UserRole.student);
+    final role = context.select<AuthViewModel, UserRole>(
+        (a) => a.user?.role ?? UserRole.student);
     switch (status) {
       case AuthStatus.unknown:
         return const SplashScreen();

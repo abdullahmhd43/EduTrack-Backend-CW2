@@ -41,8 +41,10 @@ abstract class EntityViewModel<T extends SyncModel> extends ChangeNotifier {
     _notify();
   }
 
-  Future<String?> create(Map<String, Object?> fields) => _run(() => repo.create(fields));
-  Future<String?> update(String localId, Map<String, Object?> fields) => _run(() => repo.update(localId, fields));
+  Future<String?> create(Map<String, Object?> fields) =>
+      _run(() => repo.create(fields));
+  Future<String?> update(String localId, Map<String, Object?> fields) =>
+      _run(() => repo.update(localId, fields));
   Future<String?> delete(String localId) => _run(() => repo.delete(localId));
 
   Future<String?> _run(Future<Object?> Function() action) async {
@@ -54,7 +56,8 @@ abstract class EntityViewModel<T extends SyncModel> extends ChangeNotifier {
     }
   }
 
-  static String describeError(Object e) => e is AppException ? e.message : 'Something went wrong. Please try again.';
+  static String describeError(Object e) =>
+      e is AppException ? e.message : 'Something went wrong. Please try again.';
 
   T? byId(String? id) {
     if (id == null) return null;

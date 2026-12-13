@@ -30,15 +30,24 @@ class StudySessionViewModel extends EntityViewModel<StudySession> {
 
   List<StudySession> forWeek(DateTime anyDayInWeek) {
     final start = Fmt.startOfWeek(anyDayInWeek);
-    final keys = {for (var i = 0; i < 7; i++) Fmt.ymd(start.add(Duration(days: i)))};
+    final keys = {
+      for (var i = 0; i < 7; i++) Fmt.ymd(start.add(Duration(days: i)))
+    };
     return items.where((s) => keys.contains(s.date)).toList()..sort(_cmp);
   }
 
-  List<StudySession> get visible => weekly ? forWeek(selectedDay) : forDay(selectedDay);
+  List<StudySession> get visible =>
+      weekly ? forWeek(selectedDay) : forDay(selectedDay);
 
   Future<String?> toggleCompleted(StudySession s) => update(
         s.localId,
         StudySession.fields(
-            courseId: s.courseId, topic: s.topic, description: s.description, date: s.date, startTime: s.startTime, endTime: s.endTime, completed: !s.completed),
+            courseId: s.courseId,
+            topic: s.topic,
+            description: s.description,
+            date: s.date,
+            startTime: s.startTime,
+            endTime: s.endTime,
+            completed: !s.completed),
       );
 }
