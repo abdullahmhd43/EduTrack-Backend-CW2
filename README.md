@@ -21,6 +21,7 @@ CI6330 Mobile Application Development · Coursework 2 · Project area 3 – Educ
 
 </div>
 
+---
 
 ## 📖 Overview
 
@@ -29,7 +30,7 @@ EduTrack combines a personal **study planner** with a **role-based campus module
 The student planner is **offline-first**: changes are saved on the phone and synchronised when the connection returns. All permissions are enforced on the **server**.
 
 <div align="center">
-
+<img src="docs/images/use-case.png" alt="Use case diagram" width="380">
 </div>
 
 ## ✨ Features
@@ -45,30 +46,57 @@ The student planner is **offline-first**: changes are saved on the phone and syn
 
 > Lecturer and Admin operations, and submitting work, need a connection (online-only by design). Campus data (classes, results, progress) is cached read-only for offline viewing.
 
+## 📱 Screenshots
 
+<div align="center">
+<table>
+<tr>
+<td align="center"><img src="docs/images/screen-login.jpg" width="170"><br><sub>Login</sub></td>
+<td align="center"><img src="docs/images/screen-register.jpg" width="170"><br><sub>Register</sub></td>
+<td align="center"><img src="docs/images/screen-dashboard.jpg" width="170"><br><sub>Student home</sub></td>
+<td align="center"><img src="docs/images/screen-courses.jpg" width="170"><br><sub>Courses</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/images/screen-tasks.jpg" width="170"><br><sub>Tasks</sub></td>
+<td align="center"><img src="docs/images/screen-planner.jpg" width="170"><br><sub>Study planner</sub></td>
+<td align="center"><img src="docs/images/screen-profile.jpg" width="170"><br><sub>Profile and sync</sub></td>
+<td></td>
+</tr>
+</table>
+</div>
 
-
-
+<!-- Add your new screenshots to docs/images/ and uncomment this block.
+<div align="center">
+<table>
+<tr>
+<td align="center"><img src="docs/images/screen-my-results.jpg" width="170"><br><sub>My results</sub></td>
+<td align="center"><img src="docs/images/screen-lecturer-dashboard.jpg" width="170"><br><sub>Lecturer dashboard</sub></td>
+<td align="center"><img src="docs/images/screen-grading.jpg" width="170"><br><sub>Grading</sub></td>
+<td align="center"><img src="docs/images/screen-admin-dashboard.jpg" width="170"><br><sub>Admin dashboard</sub></td>
+</tr>
+</table>
+</div>
+-->
 
 ### Wireframes (planned layouts)
 
 <details>
 <summary>Student planner</summary>
-
+<img src="docs/images/wireframes-student.png" alt="Student wireframes">
 </details>
 <details>
 <summary>Student campus and Lecturer</summary>
-
+<img src="docs/images/wireframes-campus-lecturer.png" alt="Student campus and lecturer wireframes">
 </details>
 <details>
 <summary>Administrator</summary>
-
+<img src="docs/images/wireframes-admin.png" alt="Admin wireframes">
 </details>
 
 ## 🏗️ Architecture
 
 <div align="center">
-
+<img src="docs/images/architecture.png" alt="System architecture" width="800">
 </div>
 
 - **App:** MVVM with a Repository layer. Views → ViewModels (Provider / ChangeNotifier) → Repositories → SQLite / Secure Storage / REST API.
@@ -76,13 +104,13 @@ The student planner is **offline-first**: changes are saved on the phone and syn
 - **Role-based workflow:**
 
 <div align="center">
-
+<img src="docs/images/course-workflow.png" alt="Course workflow across the three roles" width="800">
 </div>
 
 ## 🔄 Offline and online synchronisation
 
 <div align="center">
-
+<img src="docs/images/sync-flow.png" alt="Synchronisation flow" width="480">
 </div>
 
 1. Every change is saved to SQLite and added to `sync_queue` (status *pending*).
@@ -97,7 +125,10 @@ The student planner is **offline-first**: changes are saved on the phone and syn
 
 12 MongoDB collections: `users`, `courses`, `assignments`, `studysessions`, `notes`, `events` (account and planner) and `officialcourses`, `enrollments`, `classassignments`, `submissions`, `announcements`, `auditlogs` (campus).
 
-
+<details>
+<summary>ER diagram</summary>
+<img src="docs/images/er-diagram.png" alt="ER diagram">
+</details>
 
 ## 🔐 Security and roles
 
@@ -107,7 +138,10 @@ The student planner is **offline-first**: changes are saved on the phone and syn
 - Strict zod schemas reject unknown properties. Passwords are hashed with bcryptjs. Deactivated accounts lose access immediately.
 - Secrets live only in `.env` (never committed). The first admin is created by `npm run seed:admin`, not through the public API.
 
-
+<details>
+<summary>Authentication sequence</summary>
+<img src="docs/images/auth-sequence.png" alt="Authentication sequence">
+</details>
 
 ## 🧰 Technology
 
