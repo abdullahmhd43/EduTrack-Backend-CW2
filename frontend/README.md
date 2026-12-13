@@ -15,7 +15,7 @@ flutter run                         # debug: talks to http://10.0.2.2:5000/api (
 > If `flutter create .` overwrites `pubspec.yaml` or `lib/main.dart`, restore them with `git checkout -- pubspec.yaml lib/main.dart`.
 
 ## API address
-- Release builds default to `https://edutrack-backend.enzonic.dev/api`.
+- Release builds default to `https://edutrack-backend-cw2.enzonic.dev/api`.
 - Debug builds default to `http://10.0.2.2:5000/api` (Android emulator).
 - Override: `flutter run --dart-define=API_BASE_URL=http://<PC-LAN-IP>:5000/api`, or change it inside the app (Profile > Server address).
 

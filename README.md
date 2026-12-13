@@ -9,9 +9,17 @@ npm run dev               # http://localhost:5000/api/health
 ```
 **MongoDB Atlas:** create a free cluster -> Database Access (user/password) -> Network Access (allow your IP, or 0.0.0.0/0 for a demo) -> Connect -> Drivers -> copy the connection string into `MONGODB_URI`.
 
+## Roles (student / lecturer / admin)
+One API, three roles. The role is stored on the **server** (`User.role`) and read from the database on every request, never from the client or the JWT.
+- Public `POST /api/auth/register` always creates a **student** (a `role` in the body is ignored).
+- Lecturers and students can also be created by an admin (`POST /api/admin/users`). Admins are created only by the seed script.
+- First admin: add `ADMIN_EMAIL` / `ADMIN_PASSWORD` to `.env`, run `npm run seed:admin`, then delete `ADMIN_PASSWORD` from `.env`.
+- Old databases: `npm run migrate:roles` (dry run) then `npm run migrate:roles -- --apply` (adds `role="student"` / `isActive=true`; never deletes anything).
+- Full details: [docs/ROLE_FEATURES.md](docs/ROLE_FEATURES.md).
+
 ## Tests
 ```bash
-npm run test:unit          # no database needed (User model mocked)
+npm run test:unit          # no database needed (User model mocked; role logic tests use an in-memory fake of the models)
 npm run test:integration   # needs MongoDB: downloads an in-memory server, or set TEST_MONGODB_URI
 ```
 
