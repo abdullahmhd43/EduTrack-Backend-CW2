@@ -21,6 +21,11 @@ class ValidationException extends AppException {
   const ValidationException(super.message, {this.fieldErrors = const {}}) : super(statusCode: 400);
 }
 
+/// Authenticated but not allowed (wrong role, or the account was deactivated).
+class ForbiddenException extends AppException {
+  const ForbiddenException([super.message = 'You do not have permission to do this.']) : super(statusCode: 403);
+}
+
 class NotFoundException extends AppException {
   const NotFoundException([super.message = 'Record not found on the server.']) : super(statusCode: 404);
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/core_exports.dart';
+import '../../models/user.dart';
 import '../../routes/app_routes.dart';
 import '../../services/sync/sync_service.dart';
 import '../../viewmodels/auth_view_model.dart';
@@ -54,30 +55,35 @@ class ProfileScreen extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(user.name, style: t.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
                 Text(user.email, style: t.textTheme.bodyMedium),
+                const SizedBox(height: 4),
+                Chip(label: Text(user.role.label), visualDensity: VisualDensity.compact, padding: EdgeInsets.zero),
               ]),
             ),
             IconButton(tooltip: 'Edit profile', icon: const Icon(Icons.edit_outlined), onPressed: () => Navigator.of(context).pushNamed(AppRoutes.editProfile)),
           ]),
         ),
+        if (user.isStudent) ...[
+          const SizedBox(height: 12),
+          AppCard(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Column(children: [
+              ListTile(leading: const Icon(Icons.badge_outlined), title: const Text('Student ID'), subtitle: Text(user.studentId.isEmpty ? 'Not set' : user.studentId)),
+              ListTile(leading: const Icon(Icons.school_outlined), title: const Text('Programme'), subtitle: Text(user.program.isEmpty ? 'Not set' : user.program)),
+            ]),
+          ),
+        ],
         const SizedBox(height: 12),
         AppCard(
           padding: const EdgeInsets.symmetric(vertical: 4),
           child: Column(children: [
-            ListTile(leading: const Icon(Icons.badge_outlined), title: const Text('Student ID'), subtitle: Text(user.studentId.isEmpty ? 'Not set' : user.studentId)),
-            ListTile(leading: const Icon(Icons.school_outlined), title: const Text('Programme'), subtitle: Text(user.program.isEmpty ? 'Not set' : user.program)),
-          ]),
-        ),
-        const SizedBox(height: 12),
-        AppCard(
-          padding: const EdgeInsets.symmetric(vertical: 4),
-          child: Column(children: [
-            ListTile(
-              leading: const Icon(Icons.sync_alt),
-              title: const Text('Sync Center'),
-              subtitle: Text(sync.lastSyncedAt == null ? 'Not synced yet' : 'Last synced ${Fmt.dateTime(sync.lastSyncedAt!)}'),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => Navigator.of(context).pushNamed(AppRoutes.syncCenter),
-            ),
+            if (user.isStudent)
+              ListTile(
+                leading: const Icon(Icons.sync_alt),
+                title: const Text('Sync Center'),
+                subtitle: Text(sync.lastSyncedAt == null ? 'Not synced yet' : 'Last synced ${Fmt.dateTime(sync.lastSyncedAt!)}'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).pushNamed(AppRoutes.syncCenter),
+              ),
             ListTile(
               leading: const Icon(Icons.dns_outlined),
               title: const Text('Server address'),

@@ -10,10 +10,14 @@ import '../models/course.dart';
 import '../models/note.dart';
 import '../models/study_session.dart';
 import '../models/user.dart';
+import '../repositories/admin_repository.dart';
 import '../repositories/auth_repository.dart';
 import '../repositories/entity_repository.dart';
+import '../repositories/lecturer_repository.dart';
+import '../repositories/student_campus_repository.dart';
 import '../services/api/api_client.dart';
 import '../services/connectivity/connectivity_service.dart';
+import '../services/database/api_cache.dart';
 import '../services/database/app_database.dart';
 import '../services/database/entity_spec.dart';
 import '../services/database/local_store.dart';
@@ -47,6 +51,10 @@ class AppDependencies {
   late final NoteViewModel notes;
   late final EventViewModel events;
   late final InsightsViewModel insights;
+  late final ApiCache apiCache;
+  late final AdminRepository adminRepo;
+  late final LecturerRepository lecturerRepo;
+  late final StudentCampusRepository studentCampusRepo;
 
   AppDependencies() {
     apiConfig = ApiConfig();
@@ -58,6 +66,10 @@ class AppDependencies {
     userContext = UserContext();
     sync = SyncService(store: store, api: api, connectivity: connectivity, user: userContext);
     authRepo = AuthRepository(api, storage);
+    apiCache = ApiCache(database);
+    adminRepo = AdminRepository(api);
+    lecturerRepo = LecturerRepository(api);
+    studentCampusRepo = StudentCampusRepository(api, apiCache, () => userContext.userId);
     auth = AuthViewModel(repo: authRepo, storage: storage, apiConfig: apiConfig);
 
     final courseRepo = EntityRepository<Course>(spec: Specs.course, store: store, user: userContext, fromRow: Course.fromRow);
@@ -80,7 +92,9 @@ class AppDependencies {
   }
 
   Future<void> _onSessionChanged(User? user) async {
-    userContext.userId = user?.id;
+    // Only students own the private offline planner (SQLite + sync). Lecturers and admins use the online
+    // panels, so the planner is not scoped to them and no planner sync is attempted for their accounts.
+    userContext.userId = (user != null && user.isStudent) ? user.id : null;
     await Future.wait([courses.load(), assignments.load(), sessions.load(), notes.load(), events.load(), insights.load()]);
     await sync.onSessionChanged();
   }
@@ -102,5 +116,8 @@ class AppDependencies {
         ChangeNotifierProvider<EventViewModel>.value(value: events),
         ChangeNotifierProvider<InsightsViewModel>.value(value: insights),
         Provider<ApiConfig>.value(value: apiConfig),
+        Provider<AdminRepository>.value(value: adminRepo),
+        Provider<LecturerRepository>.value(value: lecturerRepo),
+        Provider<StudentCampusRepository>.value(value: studentCampusRepo),
       ];
 }

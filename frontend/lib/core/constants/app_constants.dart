@@ -8,7 +8,7 @@ class AppConfig {
   /// New deployed backend (EthioDeploy).
   /// Release builds use this URL by default.
   static const String productionApiBaseUrl =
-      'https://edutrack-backend-cw2.ethiodeploy.app/api';
+      'https://edutrack-backend-cw2.enzonic.dev/api';
 
   /// Android EMULATOR alias for the host computer's localhost (debug builds default to this).
   static const String emulatorApiBaseUrl =
@@ -35,6 +35,10 @@ class AppConfig {
   );
 
   static const Duration requestTimeout = Duration(seconds: 12);
+
+  /// Register/login hash the password with bcrypt on the server, which is CPU-heavy on shared hosting,
+  /// so the auth endpoints get a longer limit than ordinary data requests.
+  static const Duration authTimeout = Duration(seconds: 30);
   static const int maxSyncAttempts = 5;
   static const String appName = 'EduTrack';
 }

@@ -10,8 +10,11 @@ import 'entity_spec.dart';
 ///   userId, syncStatus, createdAt, updatedAt, lastSyncedAt, deletedAt (tombstone),
 ///   serverUpdatedAt (server version we last saw: base for conflict detection), conflictData.
 class AppDatabase {
-  static const int version = 1;
+  static const int version = 2;
   static const String queueTable = 'sync_queue';
+
+  /// Last successful answers of the read-only campus endpoints (classes, assignments, announcements), per user.
+  static const String cacheTable = 'api_cache';
 
   final DatabaseFactory? _factory;
   final String? _path; // inMemoryDatabasePath in tests
@@ -32,6 +35,7 @@ class AppDatabase {
         version: version,
         onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
         onCreate: _onCreate,
+        onUpgrade: _onUpgrade,
       ),
     );
   }
@@ -84,7 +88,16 @@ class AppDatabase {
         createdAt TEXT NOT NULL,
         UNIQUE(entity, localId)
       )''');
+    await _createCache(db);
   }
+
+  /// v1 -> v2 only ADDS the cache table; existing planner data is never touched.
+  Future<void> _onUpgrade(Database db, int from, int to) async {
+    if (from < 2) await _createCache(db);
+  }
+
+  static Future<void> _createCache(Database db) => db.execute(
+      'CREATE TABLE IF NOT EXISTS $cacheTable (cacheKey TEXT PRIMARY KEY, body TEXT NOT NULL, savedAt TEXT NOT NULL)');
 
   Future<void> close() async {
     await _db?.close();

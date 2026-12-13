@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:http/http.dart' as http;
 
 import '../../core/constants/app_constants.dart';
@@ -32,16 +33,23 @@ class ApiClient {
     return h;
   }
 
+  /// Register/login do bcrypt work on the server, so they get a longer limit (see AppConfig.authTimeout).
+  Duration _limitFor(String path) => path.startsWith('/auth/') ? AppConfig.authTimeout : AppConfig.requestTimeout;
+
   Future<Map<String, dynamic>> get(String path, {bool auth = true, Map<String, String>? query}) =>
-      _send(() async => _http.get(_uri(path, query), headers: await _headers(auth: auth)));
+      _send('GET', path, () async => _http.get(_uri(path, query), headers: await _headers(auth: auth)));
 
   Future<Map<String, dynamic>> post(String path, Map<String, dynamic> body, {bool auth = true}) =>
-      _send(() async => _http.post(_uri(path), headers: await _headers(auth: auth), body: jsonEncode(body)));
+      _send('POST', path, () async => _http.post(_uri(path), headers: await _headers(auth: auth), body: jsonEncode(body)));
 
   Future<Map<String, dynamic>> put(String path, Map<String, dynamic> body) =>
-      _send(() async => _http.put(_uri(path), headers: await _headers(), body: jsonEncode(body)));
+      _send('PUT', path, () async => _http.put(_uri(path), headers: await _headers(), body: jsonEncode(body)));
 
-  Future<Map<String, dynamic>> delete(String path) => _send(() async => _http.delete(_uri(path), headers: await _headers()));
+  Future<Map<String, dynamic>> patch(String path, Map<String, dynamic> body) =>
+      _send('PATCH', path, () async => _http.patch(_uri(path), headers: await _headers(), body: jsonEncode(body)));
+
+  Future<Map<String, dynamic>> delete(String path) =>
+      _send('DELETE', path, () async => _http.delete(_uri(path), headers: await _headers()));
 
   /// Quick reachability probe: true only if OUR server answers (internet access alone is not enough).
   Future<bool> ping() async {
@@ -53,19 +61,30 @@ class ApiClient {
     }
   }
 
-  Future<Map<String, dynamic>> _send(Future<http.Response> Function() call) async {
+  /// Debug-only timing line (method, path, outcome, milliseconds). Never logs bodies, headers or tokens.
+  void _log(String method, String path, String outcome, Stopwatch sw) {
+    if (kDebugMode) debugPrint('[api] $method $path -> $outcome in ${sw.elapsedMilliseconds}ms');
+  }
+
+  Future<Map<String, dynamic>> _send(String method, String path, Future<http.Response> Function() call) async {
+    final sw = Stopwatch()..start();
     final http.Response res;
     try {
-      res = await call().timeout(AppConfig.requestTimeout);
+      res = await call().timeout(_limitFor(path));
     } on TimeoutException {
+      _log(method, path, 'timeout', sw);
       throw const NetworkException('The server took too long to respond.');
     } on SocketException {
+      _log(method, path, 'socket error', sw);
       throw const NetworkException();
     } on http.ClientException {
+      _log(method, path, 'client error', sw);
       throw const NetworkException();
     } on HandshakeException {
+      _log(method, path, 'tls error', sw);
       throw const NetworkException('Secure connection failed.');
     }
+    _log(method, path, '${res.statusCode}', sw);
     return _parse(res);
   }
 
@@ -98,6 +117,8 @@ class ApiClient {
       case 401:
         onUnauthorized?.call();
         throw UnauthorizedException((body['message'] as String?) ?? 'Session expired. Please log in again.');
+      case 403:
+        throw ForbiddenException(msg);
       case 404:
         throw NotFoundException(msg);
       case 409:
