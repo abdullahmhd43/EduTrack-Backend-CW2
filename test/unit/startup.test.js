@@ -30,7 +30,7 @@ describe('start-up', () => {
 
   test('database unreachable: process stays up, /health says db disconnected, data routes answer 503; no secret in logs', async () => {
     const secret = 'unit-test-secret-not-real-1234567890';
-    const p = run({ JWT_SECRET: secret, MONGODB_URI: 'mongodb://127.0.0.1:1/x?serverSelectionTimeoutMS=300' }, 5613);
+    const p = run({ JWT_SECRET: secret, MONGODB_URI: 'mongodb://127.0.0.1:1/x?serverSelectionTimeoutMS=300', DB_WAIT_MS: '500' }, 5613);
     let out = ''; p.stdout.on('data', (d) => (out += d)); p.stderr.on('data', (d) => (out += d));
     try {
       await sleep(2500);

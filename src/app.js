@@ -9,7 +9,7 @@ const resourceRoutes = require('./routes/resource.routes');
 const { notFound, errorHandler } = require('./middleware/error');
 
 /** requireDb: answer 503 while MongoDB is not connected (used by server.js; off in unit tests). */
-function createApp({ requireDb = false } = {}) {
+function createApp({ requireDb = false, dbWaitMs = 0 } = {}) {
   const app = express();
   // Behind a reverse proxy (Enzonic) the real client IP comes from X-Forwarded-For; needed for rate limiting.
   app.set('trust proxy', env.trustProxy);
@@ -26,7 +26,13 @@ function createApp({ requireDb = false } = {}) {
   });
 
   if (requireDb) {
-    app.use('/api', (_req, res, next) => {
+    // While MongoDB is still connecting (restart, cold start) hold the request for a few seconds instead of failing it,
+    // so a login right after a restart succeeds. Still 503 if the database does not come up in time.
+    app.use('/api', async (_req, res, next) => {
+      const deadline = Date.now() + dbWaitMs;
+      while (mongoose.connection.readyState !== 1 && Date.now() < deadline) {
+        await new Promise((r) => setTimeout(r, 200));
+      }
       if (mongoose.connection.readyState === 1) return next();
       return res.status(503).json({ success: false, message: 'Service temporarily unavailable. Please try again shortly.' });
     });

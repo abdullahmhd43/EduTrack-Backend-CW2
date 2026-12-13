@@ -12,7 +12,7 @@ try {
 }
 
 // Listen first so the hosting platform sees the port open; data routes answer 503 until MongoDB is ready.
-const app = createApp({ requireDb: true });
+const app = createApp({ requireDb: true, dbWaitMs: Number(process.env.DB_WAIT_MS ?? 8000) });
 const server = app.listen(env.port, '0.0.0.0', () => {
   console.log(`EduTrack API listening on port ${env.port}`);
 });
