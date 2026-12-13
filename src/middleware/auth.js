@@ -16,6 +16,8 @@ module.exports = asyncHandler(async (req, _res, next) => {
   }
   const user = await User.findById(payload.sub);
   if (!user) throw ApiError.unauthorized('User no longer exists');
+  // Deactivated accounts lose access immediately, even with an unexpired token.
+  if (user.isActive === false) throw ApiError.forbidden('Your account has been deactivated. Contact an administrator.');
   req.user = user;
   next();
 });

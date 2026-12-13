@@ -8,7 +8,9 @@
     "dev": "node --watch src/server.js",
     "test": "jest --runInBand",
     "test:unit": "jest --runInBand test/unit",
-    "test:integration": "jest --runInBand test/integration"
+    "test:integration": "jest --runInBand test/integration",
+    "seed:admin": "node tools/seed_admin.js",
+    "migrate:roles": "node tools/migrate_roles.js"
   },
   "license": "MIT",
   "dependencies": {

@@ -10,7 +10,7 @@ const { createApp } = require('../../src/app');
 const { signToken } = require('../../src/utils/token');
 
 const app = createApp();
-const fakeUser = { _id: '64b000000000000000000001', name: 'Test' };
+const fakeUser = { _id: '64b000000000000000000001', name: 'Test', role: 'student' };
 const authHeader = () => ({ Authorization: `Bearer ${signToken(fakeUser._id)}` });
 
 beforeEach(() => {

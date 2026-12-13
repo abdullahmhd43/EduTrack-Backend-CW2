@@ -18,7 +18,7 @@ const env = {
   mongoUri: process.env.MONGODB_URI,
   jwtSecret: process.env.JWT_SECRET || (isTest ? 'test-secret-test-secret-test-secret' : undefined),
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
-  bcryptRounds: Number(process.env.BCRYPT_ROUNDS) || (isTest ? 4 : 12),
+  bcryptRounds: Number(process.env.BCRYPT_ROUNDS) || (isTest ? 4 : 10),
   corsOrigin: process.env.CORS_ORIGIN || '*',
   trustProxy: parseTrustProxy(process.env.TRUST_PROXY),
 };

@@ -82,6 +82,52 @@ const eventShape = {
 };
 const eventCheck = [(d) => !d.endTime || d.endTime > d.startTime, { message: 'End time must be after start time', path: ['endTime'] }];
 
+
+// ---------------------------------------------------------------- role-based features (admin / lecturer / student)
+const objectId = z.string().regex(/^[a-fA-F0-9]{24}$/, 'Must be a valid id');
+const joinCode = z.string().trim().toUpperCase().regex(/^[A-Z0-9]{6}$/, 'Join code has 6 letters/digits');
+
+/** Admin creates accounts. Only student/lecturer can be created here; admins come from the seed script. */
+const adminCreateUserSchema = z.object({
+  name: str(80, { min: 2 }),
+  email: z.string().trim().toLowerCase().email().max(120),
+  password,
+  role: z.enum(['student', 'lecturer']),
+  studentId: str(30).optional(),
+  program: str(100).optional(),
+}).strict();
+const adminUpdateUserSchema = z.object({
+  name: str(80, { min: 2 }).optional(),
+  studentId: str(30).optional(),
+  program: str(100).optional(),
+}).strict();
+const roleSchema = z.object({ role: z.enum(['student', 'lecturer']) }).strict();
+const statusSchema = z.object({ isActive: z.boolean() }).strict();
+
+const officialCourseSchema = z.object({
+  code: str(20, { min: 1 }),
+  name: str(100, { min: 1 }),
+  description: str(1000).optional().default(''),
+}).strict();
+const lecturerCourseUpdateSchema = z.object({
+  name: str(100, { min: 1 }),
+  description: str(1000).optional().default(''),
+}).strict();
+const assignLecturerSchema = z.object({ lecturerId: objectId.nullable() }).strict();
+const adminEnrollSchema = z.object({ studentId: objectId }).strict();
+
+const classAssignmentSchema = z.object({
+  title: str(150, { min: 1 }),
+  description: str(2000).optional().default(''),
+  dueDate: isoDate,
+  maxMarks: z.number().int().min(1).max(1000).optional().default(100),
+}).strict();
+const announcementSchema = z.object({ title: str(150, { min: 1 }), message: str(2000, { min: 1 }) }).strict();
+const gradeSchema = z.object({ marks: z.number().min(0).max(1000), feedback: str(1000).optional().default('') }).strict();
+
+const joinSchema = z.object({ joinCode }).strict();
+const submissionSchema = z.object({ text: str(5000, { min: 1 }) }).strict();
+
 /** Build { create, update } zod schemas for a resource. */
 function build(shape, check) {
   const make = (extra) => {
@@ -100,4 +146,17 @@ module.exports = {
   studySession: build(studyShape, timeOrder),
   note: build(noteShape),
   event: build(eventShape, eventCheck),
+  adminCreateUserSchema,
+  adminUpdateUserSchema,
+  roleSchema,
+  statusSchema,
+  officialCourseSchema,
+  lecturerCourseUpdateSchema,
+  assignLecturerSchema,
+  adminEnrollSchema,
+  classAssignmentSchema,
+  announcementSchema,
+  gradeSchema,
+  joinSchema,
+  submissionSchema,
 };

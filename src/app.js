@@ -34,6 +34,9 @@ function createApp({ requireDb = false } = {}) {
 
   app.use('/api/auth', require('./routes/auth.routes'));
   app.use('/api/users', require('./routes/user.routes'));
+  app.use('/api/admin', require('./routes/admin.routes'));
+  app.use('/api/lecturer', require('./routes/lecturer.routes'));
+  app.use('/api/student', require('./routes/student.routes'));
   resources.forEach((r) => app.use(`/api/${r.path}`, resourceRoutes(r)));
 
   app.use(notFound);
